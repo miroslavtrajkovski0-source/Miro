@@ -1,0 +1,945 @@
+{
+ "id": "never-sleep",
+ "title": "What Happens If You Never Sleep?",
+ "voice": "am_michael",
+ "lang": "en-us",
+ "speed": 1.0,
+ "quality": "final",
+ "palette": {
+  "bg": "#1d3557",
+  "floor": "#264b73",
+  "accent": "#ffd166"
+ },
+ "hook": [
+  {
+   "say": "What would happen to your body if you simply stopped sleeping?",
+   "emph": [
+    "stopped",
+    "sleeping?"
+   ],
+   "scene": {
+    "type": "character",
+    "action": "shake",
+    "camera": "push_in"
+   }
+  },
+  {
+   "say": "Not for one night. For days. Maybe even weeks.",
+   "emph": [
+    "weeks."
+   ],
+   "scene": {
+    "type": "big_text",
+    "text": "DAY 11",
+    "camera": "push_in",
+    "bg": "#10002b",
+    "floor_color": "#240046"
+   }
+  },
+  {
+   "say": "Let's find out, hour by hour.",
+   "scene": {
+    "type": "count",
+    "to": 264,
+    "suffix": " hours",
+    "camera": "dolly"
+   }
+  }
+ ],
+ "chapters": [
+  {
+   "title": "Hour 1 to 24: The first night",
+   "short": {
+    "title": "Your brain after 24 hours awake"
+   },
+   "beats": [
+    {
+     "say": "You spend about a third of your entire life asleep.",
+     "emph": [
+      "third"
+     ],
+     "scene": {
+      "type": "big_text",
+      "text": "1/3",
+      "camera": "orbit"
+     }
+    },
+    {
+     "say": "That sounds like a huge waste of time, so let's skip it.",
+     "scene": {
+      "type": "character",
+      "action": "jump",
+      "camera": "pull_out"
+     }
+    },
+    {
+     "say": "For the first sixteen hours, everything feels completely normal.",
+     "emph": [
+      "normal."
+     ],
+     "scene": {
+      "type": "character",
+      "action": "jump",
+      "camera": "orbit",
+      "bg": "#ffb4a2",
+      "floor_color": "#e5989b"
+     }
+    },
+    {
+     "say": "But inside your head, a chemical called adenosine is quietly piling up.",
+     "emph": [
+      "adenosine"
+     ],
+     "scene": {
+      "type": "hero",
+      "preset": "brain",
+      "camera": "push_in",
+      "label": "Adenosine"
+     }
+    },
+    {
+     "say": "Every hour you stay awake, more of it builds up, and the pressure to sleep gets stronger.",
+     "emph": [
+      "pressure"
+     ],
+     "scene": {
+      "type": "swarm",
+      "preset": "drop",
+      "count": 30,
+      "item_scale": 0.22,
+      "camera": "orbit"
+     }
+    },
+    {
+     "say": "By hour seventeen, your reaction time drops a lot.",
+     "emph": [
+      "seventeen,"
+     ],
+     "scene": {
+      "type": "count",
+      "to": 17,
+      "suffix": " hours",
+      "camera": "push_in"
+     }
+    },
+    {
+     "say": "Studies show that being awake this long can slow you down about as much as having a drink or two.",
+     "emph": [
+      "drink"
+     ],
+     "scene": {
+      "type": "hero",
+      "preset": "drop",
+      "camera": "orbit",
+      "color": "#f4a261",
+      "label": "Like being tipsy"
+     }
+    },
+    {
+     "say": "By the end of the first night, your eyes burn and your mood starts to crack.",
+     "emph": [
+      "burn"
+     ],
+     "scene": {
+      "type": "character",
+      "action": "shake",
+      "camera": "push_in",
+      "bg": "#3c096c",
+      "floor_color": "#5a189a"
+     }
+    },
+    {
+     "say": "And this is where it gets strange.",
+     "emph": [
+      "strange."
+     ],
+     "scene": {
+      "type": "hero",
+      "preset": "brain",
+      "camera": "dolly",
+      "bg": "#10002b",
+      "floor_color": "#240046"
+     }
+    },
+    {
+     "say": "Your brain starts falling asleep without asking you first.",
+     "emph": [
+      "without"
+     ],
+     "scene": {
+      "type": "xray",
+      "preset": "cell",
+      "camera": "xray",
+      "label": "Microsleep"
+     }
+    },
+    {
+     "say": "These are called microsleeps, tiny blackouts that last a few seconds, and you usually don't even notice them.",
+     "emph": [
+      "microsleeps,"
+     ],
+     "scene": {
+      "type": "big_text",
+      "text": "0.5 - 15 s",
+      "camera": "orbit"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Day 2: The body pushes back",
+   "beats": [
+    {
+     "say": "On day two, the trouble moves from your brain to the rest of your body.",
+     "emph": [
+      "body."
+     ],
+     "scene": {
+      "type": "character",
+      "action": "jump",
+      "camera": "pull_out"
+     }
+    },
+    {
+     "say": "Your heart has to work harder, and your blood pressure starts to rise.",
+     "emph": [
+      "heart",
+      "rise."
+     ],
+     "scene": {
+      "type": "hero",
+      "preset": "heart",
+      "camera": "push_in",
+      "label": "Blood pressure"
+     }
+    },
+    {
+     "say": "Two hunger hormones get scrambled at the same time.",
+     "emph": [
+      "hunger"
+     ],
+     "scene": {
+      "type": "compare",
+      "left": {
+       "preset": "drop",
+       "color": "#e63946",
+       "scale": 0.7
+      },
+      "right": {
+       "preset": "drop",
+       "color": "#4cc9f0",
+       "scale": 0.7
+      },
+      "camera": "dolly"
+     }
+    },
+    {
+     "say": "Ghrelin, the one that makes you hungry, goes up.",
+     "emph": [
+      "up."
+     ],
+     "scene": {
+      "type": "hero",
+      "preset": "drop",
+      "color": "#e63946",
+      "scale": 1.2,
+      "camera": "push_in",
+      "label": "Ghrelin ↑"
+     }
+    },
+    {
+     "say": "Leptin, the one that tells you you're full, goes down.",
+     "emph": [
+      "down."
+     ],
+     "scene": {
+      "type": "hero",
+      "preset": "drop",
+      "color": "#4cc9f0",
+      "scale": 0.7,
+      "camera": "pull_out",
+      "label": "Leptin ↓"
+     }
+    },
+    {
+     "say": "So you crave sugar and junk food, even if you just ate.",
+     "emph": [
+      "sugar"
+     ],
+     "scene": {
+      "type": "swarm",
+      "preset": "coin",
+      "color": "#ff8fab",
+      "count": 20,
+      "camera": "orbit"
+     }
+    },
+    {
+     "say": "Meanwhile, your immune system quietly weakens.",
+     "emph": [
+      "immune"
+     ],
+     "scene": {
+      "type": "xray",
+      "preset": "cell",
+      "camera": "xray",
+      "color": "#ffafcc",
+      "label": "Immune cells"
+     }
+    },
+    {
+     "say": "That's because sleep is when your body builds the defenders that fight off infections.",
+     "emph": [
+      "defenders"
+     ],
+     "scene": {
+      "type": "swarm",
+      "preset": "cell",
+      "count": 14,
+      "item_scale": 0.35,
+      "camera": "orbit"
+     }
+    },
+    {
+     "say": "In one study, people who slept badly were far more likely to catch a cold after being exposed to the virus.",
+     "emph": [
+      "cold"
+     ],
+     "scene": {
+      "type": "swarm",
+      "preset": "bacteria",
+      "count": 16,
+      "camera": "push_in"
+     }
+    },
+    {
+     "say": "Your body is basically leaving the front door unlocked for germs.",
+     "emph": [
+      "unlocked"
+     ],
+     "scene": {
+      "type": "hero",
+      "preset": "building",
+      "camera": "orbit",
+      "label": "Door open"
+     }
+    },
+    {
+     "say": "And your brain is still getting worse.",
+     "scene": {
+      "type": "hero",
+      "preset": "brain",
+      "camera": "push_in",
+      "bg": "#3c096c",
+      "floor_color": "#5a189a"
+     }
+    },
+    {
+     "say": "Simple math problems feel impossible, and you start forgetting words in the middle of a sentence.",
+     "emph": [
+      "forgetting"
+     ],
+     "scene": {
+      "type": "big_text",
+      "text": "2 + 2 = ?",
+      "camera": "dolly"
+     }
+    },
+    {
+     "say": "You might laugh at things that aren't funny, or snap at someone for no reason at all.",
+     "emph": [
+      "snap"
+     ],
+     "scene": {
+      "type": "character",
+      "action": "shake",
+      "camera": "push_in",
+      "bg": "#ffb4a2",
+      "floor_color": "#e5989b"
+     }
+    },
+    {
+     "say": "Brain scans show the part of your brain that handles fear and anger becomes much more reactive.",
+     "emph": [
+      "fear",
+      "anger"
+     ],
+     "scene": {
+      "type": "xray",
+      "preset": "cell",
+      "color": "#ff8fab",
+      "camera": "xray",
+      "label": "Amygdala"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Day 3 to 5: Seeing things",
+   "short": {
+    "title": "Day 3 without sleep: you start seeing things"
+   },
+   "beats": [
+    {
+     "say": "Somewhere around day three, the real world starts to slip.",
+     "emph": [
+      "slip."
+     ],
+     "scene": {
+      "type": "character",
+      "action": "shake",
+      "camera": "orbit",
+      "bg": "#10002b",
+      "floor_color": "#240046"
+     }
+    },
+    {
+     "say": "Many people start seeing things that are not there.",
+     "emph": [
+      "not",
+      "there."
+     ],
+     "scene": {
+      "type": "swarm",
+      "preset": "bean",
+      "count": 10,
+      "item_scale": 0.4,
+      "camera": "push_in",
+      "bg": "#10002b",
+      "floor_color": "#240046"
+     }
+    },
+    {
+     "say": "Shadows move. Patterns on the wall start to crawl.",
+     "emph": [
+      "crawl."
+     ],
+     "scene": {
+      "type": "hero",
+      "preset": "box",
+      "camera": "orbit",
+      "color": "#7b2cbf",
+      "bg": "#10002b",
+      "floor_color": "#240046"
+     }
+    },
+    {
+     "say": "Scientists think this happens partly because your brain can't clean itself.",
+     "emph": [
+      "clean"
+     ],
+     "scene": {
+      "type": "hero",
+      "preset": "brain",
+      "camera": "push_in"
+     }
+    },
+    {
+     "say": "While you sleep, fluid washes through your brain and flushes out waste that builds up during the day.",
+     "emph": [
+      "flushes"
+     ],
+     "scene": {
+      "type": "swarm",
+      "preset": "drop",
+      "count": 26,
+      "item_scale": 0.25,
+      "camera": "orbit"
+     }
+    },
+    {
+     "say": "It works like a night shift cleaning crew.",
+     "emph": [
+      "cleaning"
+     ],
+     "scene": {
+      "type": "character",
+      "action": "jump",
+      "camera": "pull_out",
+      "prop": "drop"
+     }
+    },
+    {
+     "say": "No sleep means no cleaning crew, and the trash keeps piling up.",
+     "emph": [
+      "trash"
+     ],
+     "scene": {
+      "type": "swarm",
+      "preset": "box",
+      "count": 22,
+      "item_scale": 0.3,
+      "color": "#8d5524",
+      "camera": "push_in"
+     }
+    },
+    {
+     "say": "By day four, you may feel paranoid, and you might not trust the people around you.",
+     "emph": [
+      "paranoid,"
+     ],
+     "scene": {
+      "type": "compare",
+      "left": {
+       "preset": "bean",
+       "scale": 0.8
+      },
+      "right": {
+       "preset": "bean",
+       "color": "#80ed99",
+       "scale": 0.8
+      },
+      "camera": "dolly"
+     }
+    },
+    {
+     "say": "Your body temperature drops, and you feel cold all the time.",
+     "emph": [
+      "cold"
+     ],
+     "scene": {
+      "type": "hero",
+      "preset": "drop",
+      "color": "#a2d2ff",
+      "camera": "orbit",
+      "label": "Body temp ↓"
+     }
+    },
+    {
+     "say": "Even sitting still becomes dangerous, because microsleeps now hit you every few minutes.",
+     "emph": [
+      "dangerous,"
+     ],
+     "scene": {
+      "type": "character",
+      "action": "fall",
+      "camera": "push_in"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Day 11: The world record",
+   "short": {
+    "title": "He stayed awake for 11 days"
+   },
+   "beats": [
+    {
+     "say": "So how long can a human actually go?",
+     "emph": [
+      "how",
+      "long"
+     ],
+     "scene": {
+      "type": "big_text",
+      "text": "?",
+      "size": 2.5,
+      "camera": "push_in"
+     }
+    },
+    {
+     "say": "In 1964, a seventeen year old student tried to find out for a school science fair.",
+     "emph": [
+      "1964,"
+     ],
+     "scene": {
+      "type": "big_text",
+      "text": "1964",
+      "camera": "orbit",
+      "bg": "#3a2e39",
+      "floor_color": "#5e4b56"
+     }
+    },
+    {
+     "say": "He stayed awake for two hundred and sixty four hours.",
+     "emph": [
+      "sixty",
+      "four"
+     ],
+     "scene": {
+      "type": "count",
+      "to": 264,
+      "suffix": " hours",
+      "camera": "push_in"
+     }
+    },
+    {
+     "say": "That is just over eleven days.",
+     "emph": [
+      "eleven"
+     ],
+     "scene": {
+      "type": "big_text",
+      "text": "11 DAYS",
+      "camera": "dolly"
+     }
+    },
+    {
+     "say": "By the end he had trouble focusing his eyes, speaking clearly, and remembering what he was doing.",
+     "emph": [
+      "remembering"
+     ],
+     "scene": {
+      "type": "character",
+      "action": "shake",
+      "camera": "orbit"
+     }
+    },
+    {
+     "say": "At one point, he even became convinced he was a famous football player.",
+     "emph": [
+      "famous"
+     ],
+     "scene": {
+      "type": "character",
+      "action": "jump",
+      "camera": "orbit",
+      "prop": "coin"
+     }
+    },
+    {
+     "say": "Then he finally slept for about fourteen hours.",
+     "emph": [
+      "fourteen"
+     ],
+     "scene": {
+      "type": "character",
+      "action": "fall",
+      "camera": "pull_out",
+      "bg": "#10002b",
+      "floor_color": "#240046"
+     }
+    },
+    {
+     "say": "And surprisingly, he seemed to recover.",
+     "emph": [
+      "recover."
+     ],
+     "scene": {
+      "type": "character",
+      "action": "jump",
+      "camera": "orbit",
+      "bg": "#ffb4a2",
+      "floor_color": "#e5989b"
+     }
+    },
+    {
+     "say": "But experts don't recommend trying this, and record books stopped accepting attempts because it's so risky.",
+     "emph": [
+      "risky."
+     ],
+     "scene": {
+      "type": "big_text",
+      "text": "DON'T",
+      "color": "#e63946",
+      "camera": "push_in"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Sleep debt: Can you catch up?",
+   "short": {
+    "title": "Can you really catch up on sleep?"
+   },
+   "beats": [
+    {
+     "say": "Most of us will never stay awake for eleven days, but plenty of people lose an hour or two every single night.",
+     "emph": [
+      "every"
+     ],
+     "scene": {
+      "type": "character",
+      "action": "shake",
+      "camera": "orbit"
+     }
+    },
+    {
+     "say": "Scientists call that missing sleep your sleep debt.",
+     "emph": [
+      "debt."
+     ],
+     "scene": {
+      "type": "hero",
+      "preset": "coin",
+      "camera": "push_in",
+      "label": "Sleep debt"
+     }
+    },
+    {
+     "say": "Lose one hour a night for a week, and you are seven hours in the red.",
+     "emph": [
+      "seven"
+     ],
+     "scene": {
+      "type": "count",
+      "to": 7,
+      "suffix": " hours",
+      "camera": "push_in",
+      "color": "#e63946"
+     }
+    },
+    {
+     "say": "And just like real debt, it quietly grows.",
+     "emph": [
+      "grows."
+     ],
+     "scene": {
+      "type": "swarm",
+      "preset": "coin",
+      "count": 24,
+      "camera": "pull_out"
+     }
+    },
+    {
+     "say": "In one experiment, people who slept six hours a night for two weeks performed as badly as people who had pulled an all nighter.",
+     "emph": [
+      "all",
+      "nighter."
+     ],
+     "scene": {
+      "type": "compare",
+      "left": {
+       "preset": "bean",
+       "scale": 0.8
+      },
+      "right": {
+       "preset": "bean",
+       "color": "#adb5bd",
+       "scale": 0.8
+      },
+      "camera": "dolly"
+     }
+    },
+    {
+     "say": "The scary part is that they thought they were doing fine.",
+     "emph": [
+      "fine."
+     ],
+     "scene": {
+      "type": "character",
+      "action": "jump",
+      "camera": "push_in"
+     }
+    },
+    {
+     "say": "So can you pay it back by sleeping in on the weekend?",
+     "emph": [
+      "weekend?"
+     ],
+     "scene": {
+      "type": "big_text",
+      "text": "SAT + SUN",
+      "camera": "orbit"
+     }
+    },
+    {
+     "say": "Only partly. A long lie in helps you feel better, but it doesn't fully undo the damage.",
+     "emph": [
+      "partly."
+     ],
+     "scene": {
+      "type": "hero",
+      "preset": "building",
+      "camera": "pull_out",
+      "bg": "#10002b",
+      "floor_color": "#240046"
+     }
+    },
+    {
+     "say": "What works best is boring: going to bed and waking up at the same time every day.",
+     "emph": [
+      "same",
+      "time"
+     ],
+     "scene": {
+      "type": "big_text",
+      "text": "11 PM - 7 AM",
+      "camera": "dolly"
+     }
+    },
+    {
+     "say": "Bright light in the morning tells your internal clock that the day has started.",
+     "emph": [
+      "morning"
+     ],
+     "scene": {
+      "type": "hero",
+      "preset": "planet",
+      "color": "#ffd166",
+      "color2": "#ff9f1c",
+      "camera": "orbit",
+      "bg": "#ffb4a2",
+      "floor_color": "#e5989b"
+     }
+    },
+    {
+     "say": "Caffeine can stay in your body for hours, so that late afternoon coffee can still keep you up at midnight.",
+     "emph": [
+      "midnight."
+     ],
+     "scene": {
+      "type": "hero",
+      "preset": "drop",
+      "color": "#6f4518",
+      "camera": "push_in",
+      "label": "Caffeine"
+     }
+    },
+    {
+     "say": "And if you really need a boost, a short nap of about twenty minutes can recharge you without leaving you groggy.",
+     "emph": [
+      "twenty"
+     ],
+     "scene": {
+      "type": "count",
+      "to": 20,
+      "suffix": " min",
+      "camera": "push_in"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Week 2 and beyond: The point of no return",
+   "beats": [
+    {
+     "say": "What happens if you go even further?",
+     "emph": [
+      "further?"
+     ],
+     "scene": {
+      "type": "hero",
+      "preset": "planet",
+      "camera": "pull_out",
+      "bg": "#10002b",
+      "floor_color": "#240046"
+     }
+    },
+    {
+     "say": "We can't test that on people, but scientists have done it with rats.",
+     "emph": [
+      "rats."
+     ],
+     "scene": {
+      "type": "swarm",
+      "preset": "bean",
+      "count": 8,
+      "item_scale": 0.4,
+      "color": "#adb5bd",
+      "camera": "orbit"
+     }
+    },
+    {
+     "say": "Rats that were kept awake all the time died within about two to three weeks.",
+     "emph": [
+      "three",
+      "weeks."
+     ],
+     "scene": {
+      "type": "count",
+      "to": 21,
+      "suffix": " days",
+      "camera": "push_in"
+     }
+    },
+    {
+     "say": "Their bodies burned through energy, they lost weight even while eating more, and they couldn't keep themselves warm.",
+     "emph": [
+      "warm."
+     ],
+     "scene": {
+      "type": "hero",
+      "preset": "rocket",
+      "camera": "orbit",
+      "label": "Burning energy"
+     }
+    },
+    {
+     "say": "There is also an extremely rare disease in humans that slowly destroys the ability to sleep.",
+     "emph": [
+      "rare"
+     ],
+     "scene": {
+      "type": "xray",
+      "preset": "cell",
+      "camera": "xray",
+      "color": "#cdb4db"
+     }
+    },
+    {
+     "say": "It's called fatal familial insomnia, and as the name says, it is deadly.",
+     "emph": [
+      "fatal"
+     ],
+     "scene": {
+      "type": "hero",
+      "preset": "brain",
+      "camera": "push_in",
+      "bg": "#3c096c",
+      "floor_color": "#5a189a"
+     }
+    },
+    {
+     "say": "So sleep is not wasted time at all.",
+     "emph": [
+      "not"
+     ],
+     "scene": {
+      "type": "character",
+      "action": "jump",
+      "camera": "pull_out"
+     }
+    },
+    {
+     "say": "It's when your brain cleans itself, your body repairs itself, and your memories get saved.",
+     "emph": [
+      "saved."
+     ],
+     "scene": {
+      "type": "hero",
+      "preset": "brain",
+      "camera": "orbit",
+      "label": "Repair mode"
+     }
+    },
+    {
+     "say": "Your heart even slows down and gets a little rest of its own.",
+     "emph": [
+      "rest"
+     ],
+     "scene": {
+      "type": "hero",
+      "preset": "heart",
+      "camera": "pull_out"
+     }
+    },
+    {
+     "say": "Most adults need around seven to nine hours every night.",
+     "emph": [
+      "seven",
+      "nine"
+     ],
+     "scene": {
+      "type": "big_text",
+      "text": "7 - 9 h",
+      "camera": "push_in"
+     }
+    },
+    {
+     "say": "So if you're watching this at two in the morning, maybe it's time to close your eyes.",
+     "emph": [
+      "close"
+     ],
+     "scene": {
+      "type": "character",
+      "action": "fall",
+      "camera": "dolly",
+      "bg": "#10002b",
+      "floor_color": "#240046"
+     }
+    }
+   ]
+  }
+ ]
+}

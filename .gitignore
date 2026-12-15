@@ -1,0 +1,6 @@
+models/
+episodes/*/build/
+episodes/*/output/
+__pycache__/
+*.pyc
+.env
