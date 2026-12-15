@@ -35,7 +35,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: { python-version: "${{ env.PY }}", cache: pip }
+        with: { python-version: "${{ env.PY }}", cache: pip, cache-dependency-path: "requirements-*.txt" }
       - run: pip install -r requirements-voice.txt
       - uses: actions/cache@v4
         with: { path: models, key: kokoro-v1.0 }
@@ -56,7 +56,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: { python-version: "${{ env.PY }}", cache: pip }
+        with: { python-version: "${{ env.PY }}", cache: pip, cache-dependency-path: "requirements-*.txt" }
       - name: System libraries for Blender
         run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6
       - run: pip install -r requirements-render.txt
@@ -78,7 +78,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: { python-version: "${{ env.PY }}", cache: pip }
+        with: { python-version: "${{ env.PY }}", cache: pip, cache-dependency-path: "requirements-*.txt" }
       - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg fonts-inter
       - run: pip install numpy soundfile
       - uses: actions/download-artifact@v4
