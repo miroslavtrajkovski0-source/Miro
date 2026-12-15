@@ -18,7 +18,7 @@ Pravi **duge videe (5–8 min, 16:9)** i **Shortove (9:16)** u 3D "clay toy" exp
 - `qc.txt` – provera (dužina ≥ 5:00, rezolucija, tišine)
 
 ## Muzika
-Stavi besplatnu muziku (npr. iz YouTube Audio Library) u `episodes/<ime>/` ili `assets/music/`. Automatski se ponavlja i utišava ispod glasa.
+Svaka epizoda automatski dobija originalnu pozadinsku muziku koju program sam generiše (`studio/music.py`), pa nema problema sa autorskim pravima. Ako hoćeš svoju, stavi je u `episodes/<ime>/` ili `assets/music/` (proveri da licenca dozvoljava YouTube). Muzika se automatski ponavlja i utišava ispod glasa.
 
 ## Lokalno (opciono, sporo na slabom PC-u)
 ```

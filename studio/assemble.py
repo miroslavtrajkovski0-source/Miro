@@ -120,12 +120,17 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 # ---------------------------------------------------------------- video
 
 def find_music(ep_dir):
+    """Your own track (episode folder, then assets/music) wins; else the generated original loop."""
     for d in (ep_dir, ep_dir.parent.parent / "assets" / "music"):
         for ext in ("mp3", "wav", "m4a", "ogg"):
             hits = sorted(d.glob(f"*.{ext}")) if d.exists() else []
             if hits:
                 return hits[0]
-    return None
+    gen = ep_dir / "build" / "music.wav"
+    if not gen.exists():
+        from .music import main as make_music
+        make_music([str(ep_dir)])
+    return gen
 
 
 def make_output(name, clip_list, ep, ep_dir, timing, vertical, title=None, chapters=None):
@@ -146,7 +151,7 @@ def make_output(name, clip_list, ep, ep_dir, timing, vertical, title=None, chapt
     af = "[0:a]pan=mono|c0=c0[v];[0:a]pan=mono|c0=c1[s];"
     if music:
         inputs += ["-stream_loop", "-1", "-i", str(music)]
-        af += ("[1:a]aresample=24000,pan=mono|c0=c0,volume=0.35[m0];[v]asplit[v1][vk];"
+        af += ("[1:a]aresample=24000,pan=mono|c0=c0,volume=0.30[m0];[v]asplit[v1][vk];"
                "[m0][vk]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=400[m];"
                "[v1][s][m]amix=inputs=3:normalize=0:duration=first[a]")
     else:
@@ -161,7 +166,8 @@ def make_output(name, clip_list, ep, ep_dir, timing, vertical, title=None, chapt
     ln = (f"loudnorm=I=-14:TP=-1.5:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}"
           f":measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true,aresample=48000")
     subs = str(work / "subs.ass").replace(":", r"\:")
-    vf = f"[0:v]scale={W}:{H}:flags=lanczos,setsar=1,subtitles='{subs}'[vo];[1:a]{ln}[a]"
+    grade = "eq=saturation=1.12:contrast=1.04,vignette=angle=PI/5"
+    vf = f"[0:v]scale={W}:{H}:flags=lanczos,setsar=1,{grade},subtitles='{subs}'[vo];[1:a]{ln}[a]"
     out = ep_dir / "output" / f"{name}.mp4"
     out.parent.mkdir(exist_ok=True)
     run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(work / "video.mp4"), "-i", str(mix), "-filter_complex", vf,

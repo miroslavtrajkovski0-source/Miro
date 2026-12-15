@@ -640,7 +640,20 @@
   {
    "title": "Sleep debt: Can you catch up?",
    "short": {
-    "title": "Can you really catch up on sleep?"
+    "title": "Can you really catch up on sleep?",
+    "beats": [
+     1,
+     2,
+     3,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ]
    },
    "beats": [
     {
@@ -941,5 +954,11 @@
     }
    ]
   }
- ]
+ ],
+ "music": {
+  "bpm": 96,
+  "key": "D",
+  "mood": "curious",
+  "seed": 4
+ }
 }

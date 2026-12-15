@@ -37,7 +37,11 @@ SCENE fields (all optional except `type`):
 - Or `objects`: custom model from primitives `[{"kind": "sphere|cube|cylinder|cone|torus|ico|blob|text", "loc": [x,y,z], "scale": [..], "rot": [..], "color": "#hex"}]`, about 2 units tall, centred on 0.
 - `camera`: push_in | pull_out | orbit | dolly | xray | static. Every beat starts with a fast whip-in.
 - `color`, `scale`, `bg`, `floor_color`, `label` (on-screen callout box), `distance`, `angle`, `height`.
+- `mood` for characters: happy | sad | shock (default follows the action). Characters blink, wave and squash on their own.
+- `deco: false` hides the soft background shapes; `dof: false` / `fstop` control background blur.
 
 Voices (Kokoro): am_michael, am_adam, am_eric, af_heart, af_bella, bm_george, bf_emma. `lang`: en-us / en-gb (also es, fr-fr, it, pt-br, hi, ja, cmn).
 
-Music: drop a royalty-free track into `episodes/<id>/` or `assets/music/` (e.g. from the YouTube Audio Library). It is looped and ducked under the voice automatically.
+Music: by default an original loop is synthesised for every episode (`studio/music.py`, no samples, no licence needed). Tune it with `"music": {"bpm": 96, "key": "D", "mood": "curious|mystery|tense", "seed": 4}`. To use your own track instead, drop it into `episodes/<id>/` or `assets/music/` and check its licence allows YouTube use. It is looped and ducked under the voice automatically.
+
+Shorts must stay under 60 s: pick a subset with `"short": {"title": "...", "beats": [1, 2, 3, 5]}` (1-based beat numbers within the chapter) and make sure the first beat works as an opener.

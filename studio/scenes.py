@@ -122,8 +122,30 @@ def text3d(body, loc=(0, 0, 0), size=1.0, color="#ffffff", parent=None, depth=0.
 
 def eyes(parent, z=0.35, y=-0.92, spread=0.28, size=0.17):
     for sx in (-1, 1):
-        prim("sphere", (sx * spread, y, z), (size,) * 3, color="#ffffff", parent=parent, glossy=True)
-        prim("sphere", (sx * spread, y - size * 0.75, z), (size * 0.5,) * 3, color="#111111", parent=parent, glossy=True)
+        eye = empty("eye", (sx * spread, y, z))
+        eye.parent = parent
+        eye["blink"] = 1  # animated in animate_life()
+        prim("sphere", (0, 0, 0), (size,) * 3, color="#ffffff", parent=eye, glossy=True)
+        pupil = prim("sphere", (0, -size * 0.75, 0), (size * 0.5,) * 3, color="#111111", parent=eye, glossy=True)
+        prim("sphere", (size * 0.15, -size * 1.05, size * 0.18), (size * 0.14,) * 3, color="#ffffff", parent=pupil.parent, emit=2)
+
+
+def mouth(parent, y, z, width=0.22, mood="happy"):
+    """Smile / frown / 'O' built from a smooth metaball arc."""
+    if mood == "shock":
+        prim("torus", (0, y, z), (0.09, 0.09, 0.12), rot=(math.radians(90), 0, 0), color="#6a040f", parent=parent)
+        return
+    curve = 0.09 if mood == "happy" else -0.07
+    pts = []
+    for i in range(11):
+        u = i / 10 * 2 - 1
+        pts.append((u * width, y, z - curve * (1 - u * u), 0.085))
+    blob(pts, "#5a0a12", parent, resolution=0.025)
+
+
+def cheeks(parent, y, z, spread):
+    for sx in (-1, 1):
+        prim("sphere", (sx * spread, y, z), (0.1, 0.03, 0.06), color="#ff6b8b", parent=parent, rough=0.9)
 
 
 # ---------------------------------------------------------------- presets
@@ -198,12 +220,18 @@ def p_bean(c):
     """Simple original toy character."""
     g = empty("bean")
     col = c.get("color", "#ffb703")
-    prim("sphere", (0, 0, 0), (0.75, 0.6, 1.0), color=col, parent=g)
-    eyes(g, z=0.45, y=-0.55, spread=0.25, size=0.15)
-    prim("torus", (0, -0.5, 0.05), (0.18, 0.18, 0.18), rot=(math.radians(80), 0, 0), color="#6a040f", parent=g)
+    body = prim("sphere", (0, 0, 0), (0.75, 0.6, 1.0), color=col, parent=g)
+    body["squash"] = 1
+    eyes(g, z=0.45, y=-0.5, spread=0.25, size=0.15)
+    mood = c.get("mood", {"shake": "shock", "fall": "sad"}.get(c.get("action"), "happy"))
+    mouth(g, -0.58, 0.08, mood=mood)
+    cheeks(g, -0.52, 0.2, 0.45)
     for sx in (-1, 1):
-        prim("sphere", (sx * 0.78, 0, -0.1), (0.15, 0.15, 0.4), rot=(0, sx * 0.5, 0), color=col, parent=g)
-        prim("sphere", (sx * 0.3, 0, -1.05), (0.2, 0.3, 0.12), color="#333333", parent=g)
+        arm = empty("arm", (sx * 0.68, 0, 0.1))
+        arm.parent = g
+        arm["wave"] = sx
+        prim("sphere", (sx * 0.1, 0, -0.2), (0.14, 0.14, 0.36), rot=(0, sx * 0.5, 0), color=col, parent=arm)
+        prim("sphere", (sx * 0.3, -0.05, -1.05), (0.2, 0.3, 0.12), color="#333333", parent=g)
     return g
 
 
@@ -273,13 +301,60 @@ def stage(spec, palette):
     if spec.get("floor", True):
         cyclorama(spec.get("floor_color", palette.get("floor", "#264b73")))
     # soft 3-point lighting
-    for loc, energy, size in (((-4, -5, 6), 900, 6), ((5, -3, 3), 350, 4), ((0, 6, 5), 600, 5)):
+    for loc, energy, size in (((-4, -5, 6), 900, 6), ((5, -3, 3), 350, 4), ((0, 6, 5), 600, 5), ((-3, 4, 1.5), 500, 2)):
         bpy.ops.object.light_add(type="AREA", location=loc)
         L = bpy.context.object
         L.data.energy, L.data.size = energy, size
         L.visible_camera = False
         L.visible_glossy = False
         L.rotation_euler = (Vector((0, 0, 0)) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
+
+
+def lighten(h, k):
+    h = h.lstrip("#")
+    c = [int(h[i:i + 2], 16) for i in (0, 2, 4)]
+    return "#" + "".join(f"{int(v + (255 - v) * k) if k > 0 else int(v * (1 + k)):02x}" for v in c)
+
+
+def decorations(spec, palette, frames, seed=7):
+    """Soft out-of-focus shapes behind the subject, so the frame never looks empty."""
+    if spec.get("deco", palette.get("deco", True)) is False:
+        return
+    rnd = random.Random(spec.get("seed", seed))
+    base = spec.get("bg", palette.get("bg", "#1d3557"))
+    kinds = ["sphere", "torus", "ico", "sphere"]
+    for i in range(14):
+        k = rnd.choice(kinds)
+        loc = (rnd.uniform(-9, 9), rnd.uniform(3.5, 8.0), rnd.uniform(-0.6, 5.5))
+        sc = rnd.uniform(0.15, 0.5)
+        col = lighten(base, rnd.uniform(0.12, 0.35))
+        o = prim(k, loc, (sc, sc, sc * (0.35 if k == "torus" else 1)), (rnd.random() * 3, rnd.random() * 3, 0), col)
+        z = o.location.z
+        o.keyframe_insert("location", frame=1)
+        o.location.z = z + rnd.uniform(0.2, 0.5)
+        o.keyframe_insert("location", frame=frames)
+
+
+def animate_life(frames, seed=3):
+    """Blinks, arm waves and squash/stretch for anything that has a face."""
+    rnd = random.Random(seed)
+    for o in bpy.context.scene.objects:
+        if "blink" in o.keys():
+            t = rnd.randint(int(frames * 0.25), max(int(frames * 0.25) + 1, int(frames * 0.7)))
+            for f, z in ((t - 2, 1.0), (t, 0.08), (t + 2, 1.0)):
+                o.scale = (1, 1, z)
+                o.keyframe_insert("scale", frame=max(1, f))
+        if "wave" in o.keys():
+            sx = o["wave"]
+            for i, f in enumerate(range(1, frames + 1, 8)):
+                o.rotation_euler = (0, sx * (0.25 if i % 2 else -0.35), 0)
+                o.keyframe_insert("rotation_euler", frame=f)
+        if "squash" in o.keys():
+            base = o.scale.copy()
+            for i, f in enumerate(range(1, frames + 1, 12)):
+                k = 1.0 + (0.04 if i % 2 else -0.03)
+                o.scale = (base.x / k ** 0.5, base.y / k ** 0.5, base.z * k)
+                o.keyframe_insert("scale", frame=f)
 
 
 def cyclorama(color, z=-1.25, wall_y=9.0, radius=5.0, width=90.0):
@@ -329,6 +404,9 @@ def camera(spec, frames, vertical):
     tc = cam.constraints.new("TRACK_TO")
     tc.target = target
     tc.track_axis, tc.up_axis = "TRACK_NEGATIVE_Z", "UP_Y"
+    cam.data.dof.use_dof = spec.get("dof", True)
+    cam.data.dof.focus_object = target
+    cam.data.dof.aperture_fstop = spec.get("fstop", 2.2)
     d = spec.get("distance", DIST.get(spec.get("type"), 6.5)) * (1.5 if vertical else 1.0)
     move = spec.get("camera", "push_in")
     a0 = math.radians(spec.get("angle", -20))
@@ -527,7 +605,9 @@ def build_beat(spec, frames, palette, vertical=False):
     sc = bpy.context.scene
     sc.frame_start, sc.frame_end = 1, frames
     stage(spec, palette)
+    decorations(spec, palette, frames)
     BEATS.get(spec.get("type", "hero"), beat_hero)(spec, frames, palette)
+    animate_life(frames)
     camera(spec, frames, vertical)
     bpy.app.handlers.frame_change_pre.clear()
     bpy.app.handlers.frame_change_pre.append(update_counters)
