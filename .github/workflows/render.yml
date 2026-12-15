@@ -47,6 +47,7 @@ jobs:
         with: { name: audio, path: "${{ env.EP }}/build/audio", retention-days: 3 }
 
   render:
+    name: render ${{ matrix.id }}
     needs: prepare
     runs-on: ubuntu-latest
     strategy:
