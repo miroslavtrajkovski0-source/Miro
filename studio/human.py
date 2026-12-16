@@ -90,6 +90,7 @@ def build_human(name="human", skin="#c98b62", shirt="#2f6fde", pants="#2b2d42", 
 
     pelvis_z = J("pelvis.L").z + 0.02
     neck_z = J("neck01").z
+    neck_j = J("neck01")
     arms = [(J("upperarm01.L"), J("wrist.L")), (J("upperarm01.R"), J("wrist.R"))]
 
     def arm_t(p):
@@ -148,7 +149,13 @@ def build_human(name="human", skin="#c98b62", shirt="#2f6fde", pants="#2b2d42", 
         reg = region(f)
         if g == "helper-tights":
             waist = pelvis_z + 0.04
-            if (reg == "torso" and cen.z >= waist) or reg in covered_arm:
+            if reg in ("torso", "neck") and cen.z >= waist:
+                # crew neck: a clean tilted cut (lower in front, higher at the back)
+                dy = cen.y - neck_j.y
+                if cen.z > neck_z - 0.03 + 0.5 * max(0.0, dy) - 0.35 * max(0.0, -dy):
+                    continue
+                mi = mats["shirt"]
+            elif reg in covered_arm:
                 mi = mats["shirt"]
             elif reg in ("upperleg", "lowerleg") or (reg == "torso" and cen.z < waist):
                 mi = mats["pants"]
@@ -183,7 +190,7 @@ def build_human(name="human", skin="#c98b62", shirt="#2f6fde", pants="#2b2d42", 
     bpy.context.collection.objects.link(body)
     for key, col, kw in (("skin", skin, {"rough": 0.45, "sss": 0.15}), ("shirt", shirt, {"rough": 0.8, "sheen": 0.4}),
                          ("pants", pants, {"rough": 0.85, "sheen": 0.3}), ("hair", hair, {"rough": 0.6}),
-                         ("shoes", shoes, {"rough": 0.35}), ("brow", "#4a2e1f", {"rough": 0.9})):
+                         ("shoes", shoes, {"rough": 0.35}), ("brow", "#5a3a28", {"rough": 0.9})):
         me.materials.append(_mat(f"{name}_{key}", col, **kw))
     # clothes and hair sit slightly off the skin; push them out a touch along normals
     me_bm = bmesh.new()

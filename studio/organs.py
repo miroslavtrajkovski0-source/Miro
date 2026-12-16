@@ -168,3 +168,130 @@ def along(obj, points, f0, f1, ease=True):
             t = 0.5 - 0.5 * math.cos(math.pi * t)
         obj.location = p
         obj.keyframe_insert("location", frame=int(round(f0 + (f1 - f0) * t)))
+
+
+def _frame(path, u, du=1e-3):
+    p = path(u)
+    t = (path(min(1.0, u + du)) - path(max(0.0, u - du))).normalized()
+    side = t.cross(Vector((0, 0, 1))).normalized()
+    up = side.cross(t).normalized()
+    return p, t, side, up
+
+
+def villi_material(name="villi", color="#cf5a63", deep="#5e1222", emit=0.12):
+    """Wet gut lining: fine velvet bumps (villi), darker in the creases, glossy mucus coat."""
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    b = nt.nodes["Principled BSDF"]
+    geo = nt.nodes.new("ShaderNodeNewGeometry")
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[1].position = 0.44, 0.56
+    ramp.color_ramp.elements[0].color = hex_rgba(deep)
+    ramp.color_ramp.elements[1].color = hex_rgba(color)
+    nt.links.new(geo.outputs["Pointiness"], ramp.inputs["Fac"])
+    nt.links.new(ramp.outputs["Color"], b.inputs["Base Color"])
+    b.inputs["Roughness"].default_value = 0.3
+    b.inputs["Coat Weight"].default_value = 0.45
+    b.inputs["Coat Roughness"].default_value = 0.18
+    b.inputs["Subsurface Weight"].default_value = 0.35
+    b.inputs["Subsurface Radius"].default_value = (1.0, 0.25, 0.2)
+    b.inputs["Subsurface Scale"].default_value = 0.08
+    b.inputs["Emission Color"].default_value = hex_rgba(color)
+    b.inputs["Emission Strength"].default_value = emit
+    vor = nt.nodes.new("ShaderNodeTexVoronoi")
+    vor.feature = "SMOOTH_F1"
+    vor.inputs["Scale"].default_value = 55
+    nz = nt.nodes.new("ShaderNodeTexNoise")
+    nz.inputs["Scale"].default_value = 6
+    add = nt.nodes.new("ShaderNodeMath")
+    add.operation = "MULTIPLY_ADD"
+    add.inputs[1].default_value = 0.3
+    nt.links.new(nz.outputs["Fac"], add.inputs[0])
+    nt.links.new(vor.outputs["Distance"], add.inputs[2])
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.55
+    bump.inputs["Distance"].default_value = 0.02
+    nt.links.new(add.outputs[0], bump.inputs["Height"])
+    nt.links.new(bump.outputs["Normal"], b.inputs["Normal"])
+    nt.links.new(bump.outputs["Normal"], b.inputs["Coat Normal"])
+    return m
+
+
+def intestine_tunnel(path, length_segs=520, ring=72, radius=0.8, squeeze_at=(), seed=4):
+    """Inside of the small intestine as a mesh: wavy circular folds, lumpy walls, closed far end.
+
+    path(u) -> Vector for u in 0..1. squeeze_at: list of u values; each gets a shape key that
+    pinches the tube there (keyframe their values to make a travelling peristalsis wave).
+    """
+    import bmesh
+    import random
+    rnd = random.Random(seed)
+    ph = [rnd.uniform(0, 6.28) for _ in range(6)]
+
+    def rad(u, th, uL):
+        fold = 0.5 + 0.5 * math.cos(2 * math.pi * uL / 0.32 + 0.9 * math.sin(3 * th + ph[0]) + 0.5 * math.sin(5 * th + uL))
+        fold = fold ** 3  # sharp ridges, wide valleys
+        lump = 0.06 * math.sin(2 * th + uL * 1.7 + ph[1]) + 0.05 * math.sin(3 * th - uL * 2.3 + ph[2])
+        return radius * (1.0 - 0.2 * fold + lump)
+
+    # arc length scale for fold spacing
+    total = sum((path((i + 1) / 200) - path(i / 200)).length for i in range(200))
+    me = bpy.data.meshes.new("intestine")
+    bm = bmesh.new()
+    frames = [_frame(path, i / length_segs) for i in range(length_segs + 1)]
+    verts, base = [], []
+    for i, (p, t, s, up) in enumerate(frames):
+        u = i / length_segs
+        row = []
+        for j in range(ring):
+            th = 2 * math.pi * j / ring
+            d = s * math.cos(th) + up * math.sin(th)
+            row.append(bm.verts.new(p + d * rad(u, th, u * total)))
+            base.append((p, d))
+        verts.append(row)
+    for i in range(length_segs):
+        for j in range(ring):
+            a, b2 = verts[i][j], verts[i][(j + 1) % ring]
+            c, d = verts[i + 1][(j + 1) % ring], verts[i + 1][j]
+            bm.faces.new((a, d, c, b2))  # normals point inward
+    # cap the far end so the camera never sees a black hole
+    bm.faces.new(list(reversed(verts[-1])))
+    bm.faces.new(list(verts[0]))
+    bm.to_mesh(me)
+    bm.free()
+    o = bpy.data.objects.new("intestine", me)
+    bpy.context.collection.objects.link(o)
+    for p in me.polygons:
+        p.use_smooth = True
+    if squeeze_at:
+        o.shape_key_add(name="Basis")
+        for k, uc in enumerate(squeeze_at):
+            sk = o.shape_key_add(name=f"squeeze{k}")
+            for i in range(length_segs + 1):
+                u = i / length_segs
+                w = math.exp(-((u - uc) * total / 0.55) ** 2)
+                if w < 0.01:
+                    continue
+                for j in range(ring):
+                    idx = i * ring + j
+                    p, d = base[idx]
+                    co = me.vertices[idx].co
+                    r0 = (co - p).length
+                    sk.data[idx].co = p + d * (r0 * (1 - 0.5 * w))
+    o.data.materials.append(villi_material())
+    return o, total
+
+
+def chewed_gum(loc=(0, 0, 0), r=0.2, color="#ff6fae"):
+    """A chewed lump of gum: squashed, folded, with tooth dents - not a perfect ball."""
+    o = gum_ball(loc, r, color)
+    o.scale = (1.25, 0.95, 0.72)
+    o.modifiers["lumpy"].strength = r * 0.45
+    tex = bpy.data.textures.new("teeth", "VORONOI")
+    tex.noise_scale = 0.35
+    d = o.modifiers.new("dents", "DISPLACE")
+    d.texture, d.strength, d.mid_level = tex, -r * 0.18, 0.0
+    sub = o.modifiers.new("smooth", "SUBSURF")
+    sub.levels = sub.render_levels = 1
+    return o
