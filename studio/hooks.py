@@ -53,6 +53,8 @@ def _fill(t, topic):
     if "{myth}" in t and not vals["myth"] or "{clock}" in t and not vals["clock"]:
         return None
     s = t.format(**vals)
+    if topic.get("plural"):
+        s = s.replace(" gets ", " get ").replace(" does ", " do ")
     return s[0].upper() + s[1:]
 
 

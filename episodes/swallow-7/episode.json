@@ -1,0 +1,1481 @@
+{
+ "id": "swallow-7",
+ "title": "What Happens If You Swallow These 7 Things?",
+ "voice": "am_fenrir*0.7+am_puck*0.3",
+ "pitch": 2.0,
+ "speed": 0.93,
+ "lang": "en-us",
+ "pauses": {
+  "sentence": 0.26,
+  "clause": 0.07
+ },
+ "quality": "final",
+ "music": {
+  "bpm": 104,
+  "key": "C",
+  "mood": "playful",
+  "seed": 3,
+  "volume": 0.2
+ },
+ "topic": {
+  "object": "7 things",
+  "mass": true,
+  "a_object": "these 7 things",
+  "verb": "swallow",
+  "verb_past": "swallowed",
+  "stakes": "high",
+  "plural": true
+ },
+ "thumbnail_text": [
+  "2 HOURS?!",
+  "DON'T SWALLOW"
+ ],
+ "hook": [
+  {
+   "say": "Seven things you could swallow by accident. Some are totally harmless,",
+   "emph": [
+    "harmless,"
+   ],
+   "scene": {
+    "type": "shot",
+    "shot": "swallow.lineup",
+    "fx": "danger"
+   },
+   "sfx": [
+    [
+     0.05,
+     "whoosh"
+    ]
+   ],
+   "min_dur": 4.2
+  },
+  {
+   "say": "and one of them can burn a hole in you in just two hours.",
+   "emph": [
+    "two",
+    "hours."
+   ],
+   "scene": {
+    "type": "shot",
+    "shot": "swallow.lineup",
+    "fx": "danger"
+   },
+   "sfx": [
+    [
+     0.6,
+     "pop"
+    ]
+   ],
+   "min_dur": 3.6
+  },
+  {
+   "say": "Let's go from harmless, to emergency.",
+   "emph": [
+    "emergency."
+   ],
+   "scene": {
+    "type": "shot",
+    "shot": "swallow.lineup",
+    "fx": "danger"
+   },
+   "min_dur": 4.0
+  }
+ ],
+ "upload": {
+  "title": "What Happens If You Swallow These 7 Things?",
+  "description": "Gum, a watermelon seed, a bug, a coin, a fish bone, two magnets and a button battery: what each one does inside your body, from totally harmless to a real emergency. This video is for curiosity, not medical advice - if someone swallows a magnet or a battery, go to the emergency room right away.",
+  "tags": [
+   "what happens if",
+   "human body",
+   "swallow",
+   "3d animation",
+   "science",
+   "digestion"
+  ]
+ },
+ "chapters": [
+  {
+   "title": "1. Gum",
+   "short": {
+    "title": "What happens if you swallow gum?"
+   },
+   "topic": {
+    "object": "gum",
+    "mass": true,
+    "a_object": "gum",
+    "verb": "swallow",
+    "verb_past": "swallowed",
+    "myth": "gum stays in your stomach for seven years",
+    "stakes": "low",
+    "first_action": "swallow"
+   },
+   "beats": [
+    {
+     "say": "This is what happens if you swallow gum.",
+     "emph": [
+      "swallow",
+      "gum."
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "gum.s1"
+     },
+     "sfx": [
+      [
+       0.02,
+       "chew"
+      ],
+      [
+       0.35,
+       "pop"
+      ],
+      [
+       0.42,
+       "gasp"
+      ],
+      [
+       0.52,
+       "gulp"
+      ]
+     ],
+     "min_dur": 5.4
+    },
+    {
+     "say": "It slides down your esophagus, and drops right into your stomach.",
+     "emph": [
+      "esophagus,",
+      "stomach."
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "gum.s2",
+      "label": "Esophagus"
+     },
+     "sfx": [
+      [
+       0.86,
+       "plop"
+      ]
+     ],
+     "min_dur": 4.0
+    },
+    {
+     "say": "People say it stays there for seven years. So, let's check.",
+     "emph": [
+      "seven",
+      "years."
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.inside",
+      "place": "stomach",
+      "item": "gum",
+      "label": "7 years?"
+     },
+     "sfx": [
+      [
+       0.1,
+       "bubbles"
+      ]
+     ]
+    },
+    {
+     "say": "Stomach acid melts your food away, but gum is built to survive it.",
+     "emph": [
+      "melts",
+      "survive"
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "gum.s3",
+      "label": "Stomach acid"
+     },
+     "sfx": [
+      [
+       0.05,
+       "bubbles"
+      ],
+      [
+       0.5,
+       "bubbles"
+      ]
+     ],
+     "min_dur": 4.2
+    },
+    {
+     "say": "That's because gum base is made of rubbery stuff, kind of like the polymers in glue.",
+     "emph": [
+      "rubbery"
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.inside",
+      "place": "stomach",
+      "item": "gum",
+      "label": "Gum base"
+     },
+     "sfx": [
+      [
+       0.2,
+       "bubbles"
+      ]
+     ],
+     "min_dur": 4.6
+    },
+    {
+     "say": "Your stomach churns it for a few hours, then pushes it on into your intestines.",
+     "emph": [
+      "churns"
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.xray",
+      "item": "gum",
+      "mode": "pass",
+      "person": "a",
+      "label": "Intestines"
+     },
+     "sfx": [
+      [
+       0.3,
+       "squish"
+      ]
+     ],
+     "min_dur": 4.6
+    },
+    {
+     "say": "Still, it doesn't get stuck. Your intestines squeeze it along, wave after wave.",
+     "emph": [
+      "squeeze"
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "gum.s4",
+      "label": "Intestines"
+     },
+     "sfx": [
+      [
+       0.0,
+       "squish"
+      ],
+      [
+       0.333,
+       "squish"
+      ],
+      [
+       0.666,
+       "squish"
+      ]
+     ],
+     "min_dur": 5.0
+    },
+    {
+     "say": "Only if you swallow a lot of gum at once can it clump up and block things. That's really rare.",
+     "emph": [
+      "lot",
+      "rare."
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.inside",
+      "place": "gut",
+      "item": "gum",
+      "label": "Very rare"
+     },
+     "sfx": [
+      [
+       0.2,
+       "squish"
+      ]
+     ],
+     "min_dur": 4.8
+    },
+    {
+     "say": "A couple of days later, it comes out the other end. Totally harmless.",
+     "emph": [
+      "harmless."
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "gum.s5"
+     },
+     "sfx": [
+      [
+       0.5,
+       "flush"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "2. Watermelon seed",
+   "short": {
+    "title": "What happens if you swallow a watermelon seed?"
+   },
+   "topic": {
+    "object": "watermelon seed",
+    "verb": "swallow",
+    "verb_past": "swallowed",
+    "myth": "a watermelon will grow in your stomach",
+    "stakes": "low",
+    "first_action": "swallow"
+   },
+   "beats": [
+    {
+     "say": "Now, what if you swallow a watermelon seed?",
+     "emph": [
+      "watermelon",
+      "seed?"
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.room",
+      "item": "seed",
+      "act": "swallow",
+      "person": "b"
+     },
+     "sfx": [
+      [
+       0.02,
+       "whoosh"
+      ],
+      [
+       0.4,
+       "gulp"
+      ]
+     ],
+     "min_dur": 5.0
+    },
+    {
+     "say": "It slips down just like food, and lands in your stomach.",
+     "emph": [
+      "stomach."
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.xray",
+      "item": "seed",
+      "mode": "travel",
+      "person": "b",
+      "label": "Esophagus"
+     },
+     "sfx": [
+      [
+       0.8,
+       "plop"
+      ]
+     ],
+     "min_dur": 4.2
+    },
+    {
+     "say": "Some people think a watermelon will start growing inside you.",
+     "emph": [
+      "growing"
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.inside",
+      "place": "stomach",
+      "item": "seed",
+      "fx": "sprout",
+      "label": "Myth"
+     },
+     "sfx": [
+      [
+       0.3,
+       "whoosh"
+      ]
+     ],
+     "min_dur": 4.6
+    },
+    {
+     "say": "But a seed needs sunlight, soil, and time. Your stomach has none of those.",
+     "emph": [
+      "sunlight,",
+      "soil,",
+      "none"
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.inside",
+      "place": "stomach",
+      "item": "seed",
+      "fx": "wither",
+      "label": "No sunlight"
+     },
+     "sfx": [
+      [
+       0.3,
+       "pop"
+      ]
+     ],
+     "min_dur": 4.6
+    },
+    {
+     "say": "Fun fact: watermelon seeds are actually packed with protein and healthy fats.",
+     "emph": [
+      "protein"
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.inside",
+      "place": "stomach",
+      "item": "seed",
+      "label": "Protein"
+     },
+     "sfx": [
+      [
+       0.2,
+       "bubbles"
+      ]
+     ],
+     "min_dur": 4.6
+    },
+    {
+     "say": "Your gut muscles squeeze it along, just like the rest of your lunch.",
+     "emph": [
+      "squeeze"
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.xray",
+      "item": "seed",
+      "mode": "pass",
+      "person": "b",
+      "label": "Intestines"
+     },
+     "sfx": [
+      [
+       0.3,
+       "squish"
+      ]
+     ],
+     "min_dur": 4.6
+    },
+    {
+     "say": "Its tough shell keeps it whole, so it just rides along with everything else.",
+     "emph": [
+      "whole,"
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.inside",
+      "place": "gut",
+      "item": "seed",
+      "label": "Intestines"
+     },
+     "sfx": [
+      [
+       0.0,
+       "squish"
+      ],
+      [
+       0.5,
+       "squish"
+      ]
+     ],
+     "min_dur": 4.6
+    },
+    {
+     "say": "A day or two later, it's out. No watermelon. No problem.",
+     "emph": [
+      "No",
+      "problem."
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.room",
+      "act": "relief",
+      "person": "b"
+     },
+     "sfx": [
+      [
+       0.3,
+       "ding"
+      ]
+     ]
+    },
+    {
+     "say": "Some people even roast watermelon seeds and eat them as a snack.",
+     "emph": [
+      "snack."
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.lineup",
+      "fx": "none"
+     },
+     "min_dur": 4.0
+    }
+   ]
+  },
+  {
+   "title": "3. A bug",
+   "short": {
+    "title": "What happens if you swallow a bug?"
+   },
+   "topic": {
+    "object": "bug",
+    "verb": "swallow",
+    "verb_past": "swallowed",
+    "stakes": "low",
+    "first_action": "swallow"
+   },
+   "beats": [
+    {
+     "say": "Watch what happens when a bug flies into your mouth.",
+     "emph": [
+      "fly"
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.room",
+      "act": "yawn_bug",
+      "person": "e"
+     },
+     "sfx": [
+      [
+       0.05,
+       "whoosh"
+      ],
+      [
+       0.42,
+       "gasp"
+      ],
+      [
+       0.55,
+       "gulp"
+      ]
+     ],
+     "min_dur": 5.4
+    },
+    {
+     "say": "It happens more than you'd think, like when you're biking with your mouth open.",
+     "emph": [
+      "biking"
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.lineup",
+      "fx": "none"
+     },
+     "min_dur": 4.4
+    },
+    {
+     "say": "Gross, right? But your body handles it like any other snack.",
+     "emph": [
+      "snack."
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.xray",
+      "item": "bug",
+      "mode": "travel",
+      "person": "e"
+     },
+     "sfx": [
+      [
+       0.8,
+       "plop"
+      ]
+     ],
+     "min_dur": 4.2
+    },
+    {
+     "say": "Your stomach acid is strong enough to break it down completely.",
+     "emph": [
+      "completely."
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.inside",
+      "place": "stomach",
+      "item": "bug",
+      "fx": "digest_bug",
+      "label": "Stomach acid"
+     },
+     "sfx": [
+      [
+       0.1,
+       "bubbles"
+      ],
+      [
+       0.5,
+       "bubbles"
+      ]
+     ],
+     "min_dur": 4.6
+    },
+    {
+     "say": "In fact, a bug is mostly protein. Billions of people eat insects on purpose.",
+     "emph": [
+      "protein.",
+      "purpose."
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.inside",
+      "place": "stomach",
+      "item": "bug",
+      "fx": "digest_bug",
+      "label": "Protein"
+     },
+     "sfx": [
+      [
+       0.2,
+       "bubbles"
+      ]
+     ],
+     "min_dur": 4.6
+    },
+    {
+     "say": "Only its hard outer shell is tough to digest. That part is made of chitin.",
+     "emph": [
+      "chitin."
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.inside",
+      "place": "gut",
+      "item": "bug",
+      "label": "Chitin"
+     },
+     "sfx": [
+      [
+       0.2,
+       "squish"
+      ]
+     ],
+     "min_dur": 4.6
+    },
+    {
+     "say": "Those bits just ride through your gut and leave with everything else.",
+     "emph": [
+      "leave"
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.xray",
+      "item": "bug",
+      "mode": "pass",
+      "person": "e",
+      "label": "Intestines"
+     },
+     "sfx": [
+      [
+       0.3,
+       "squish"
+      ]
+     ],
+     "min_dur": 4.4
+    },
+    {
+     "say": "So unless you're allergic, it's totally fine. Just a little extra protein.",
+     "emph": [
+      "fine."
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.room",
+      "act": "relief",
+      "person": "e"
+     },
+     "sfx": [
+      [
+       0.4,
+       "ding"
+      ]
+     ]
+    },
+    {
+     "say": "And no, you don't swallow eight spiders a year in your sleep. That one's a myth.",
+     "emph": [
+      "myth."
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.room",
+      "act": "relief",
+      "person": "b"
+     }
+    }
+   ]
+  },
+  {
+   "title": "4. A coin",
+   "short": {
+    "title": "What happens if you swallow a coin?"
+   },
+   "topic": {
+    "object": "coin",
+    "verb": "swallow",
+    "verb_past": "swallowed",
+    "stakes": "medium",
+    "first_action": "swallow"
+   },
+   "beats": [
+    {
+     "say": "Now, a coin. What happens if you swallow one?",
+     "emph": [
+      "coin."
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.room",
+      "item": "coin",
+      "act": "swallow",
+      "person": "c"
+     },
+     "sfx": [
+      [
+       0.02,
+       "whoosh"
+      ],
+      [
+       0.4,
+       "gulp"
+      ]
+     ],
+     "min_dur": 5.0
+    },
+    {
+     "say": "Kids swallow coins more than almost anything else.",
+     "emph": [
+      "coins"
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.lineup",
+      "fx": "none"
+     },
+     "min_dur": 4.0
+    },
+    {
+     "say": "Coins are flat and smooth, so they usually slide down without a problem.",
+     "emph": [
+      "flat",
+      "smooth,"
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.xray",
+      "item": "coin",
+      "mode": "travel",
+      "person": "c",
+      "label": "Esophagus"
+     },
+     "sfx": [
+      [
+       0.8,
+       "plop"
+      ]
+     ],
+     "min_dur": 4.4
+    },
+    {
+     "say": "Doctors can find it easily, because metal lights up bright on an X-ray.",
+     "emph": [
+      "bright"
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.xray",
+      "item": "coin",
+      "mode": "hold",
+      "person": "c",
+      "label": "X-ray"
+     },
+     "sfx": [
+      [
+       0.2,
+       "ding"
+      ]
+     ],
+     "min_dur": 4.4
+    },
+    {
+     "say": "Most coins pass through your gut in about a week.",
+     "emph": [
+      "week."
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.inside",
+      "place": "gut",
+      "item": "coin",
+      "label": "Intestines"
+     },
+     "sfx": [
+      [
+       0.0,
+       "squish"
+      ],
+      [
+       0.5,
+       "squish"
+      ]
+     ],
+     "min_dur": 4.4
+    },
+    {
+     "say": "Your stomach acid can't dissolve a metal coin, so it stays in one piece.",
+     "emph": [
+      "one",
+      "piece."
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.inside",
+      "place": "stomach",
+      "item": "coin",
+      "label": "Stomach acid"
+     },
+     "sfx": [
+      [
+       0.2,
+       "bubbles"
+      ]
+     ],
+     "min_dur": 4.6
+    },
+    {
+     "say": "Doctors usually just wait, and check its progress with another X-ray.",
+     "emph": [
+      "wait,"
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.xray",
+      "item": "coin",
+      "mode": "pass",
+      "person": "c",
+      "label": "X-ray"
+     },
+     "sfx": [
+      [
+       0.3,
+       "squish"
+      ]
+     ],
+     "min_dur": 4.6
+    },
+    {
+     "say": "But sometimes a coin gets stuck in the esophagus, especially in little kids.",
+     "emph": [
+      "stuck",
+      "kids."
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.xray",
+      "item": "coin",
+      "mode": "stuck",
+      "person": "c",
+      "label": "Stuck!"
+     },
+     "sfx": [
+      [
+       0.35,
+       "gulp"
+      ]
+     ],
+     "min_dur": 4.6
+    },
+    {
+     "say": "So if it hurts to swallow, or you start drooling, see a doctor.",
+     "emph": [
+      "doctor."
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.room",
+      "act": "worry",
+      "person": "c"
+     }
+    }
+   ]
+  },
+  {
+   "title": "5. A fish bone",
+   "short": {
+    "title": "What happens if you swallow a fish bone?"
+   },
+   "topic": {
+    "object": "fish bone",
+    "verb": "swallow",
+    "verb_past": "swallowed",
+    "stakes": "medium",
+    "first_action": "swallow"
+   },
+   "beats": [
+    {
+     "say": "What if you swallow a fish bone?",
+     "emph": [
+      "fish",
+      "bone?"
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.room",
+      "item": "bone",
+      "act": "swallow",
+      "person": "d"
+     },
+     "sfx": [
+      [
+       0.02,
+       "whoosh"
+      ],
+      [
+       0.4,
+       "gulp"
+      ]
+     ],
+     "min_dur": 5.0
+    },
+    {
+     "say": "Fish bones are thin and sharp, and that's exactly what makes them tricky.",
+     "emph": [
+      "sharp,"
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.lineup",
+      "fx": "none"
+     },
+     "min_dur": 4.2
+    },
+    {
+     "say": "Most small bones go down with your food, and stomach acid softens them.",
+     "emph": [
+      "softens"
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.xray",
+      "item": "bone",
+      "mode": "travel",
+      "person": "d",
+      "label": "Stomach"
+     },
+     "sfx": [
+      [
+       0.8,
+       "plop"
+      ]
+     ],
+     "min_dur": 4.4
+    },
+    {
+     "say": "In a few hours, the acid can make a small fish bone soft and bendy.",
+     "emph": [
+      "soft"
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.inside",
+      "place": "stomach",
+      "item": "bone",
+      "label": "Stomach acid"
+     },
+     "sfx": [
+      [
+       0.2,
+       "bubbles"
+      ]
+     ],
+     "min_dur": 4.6
+    },
+    {
+     "say": "Then it moves on through your gut, usually without you ever noticing.",
+     "emph": [
+      "noticing."
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.inside",
+      "place": "gut",
+      "item": "bone",
+      "label": "Intestines"
+     },
+     "sfx": [
+      [
+       0.2,
+       "squish"
+      ]
+     ],
+     "min_dur": 4.6
+    },
+    {
+     "say": "But a sharp one can poke into your throat and get stuck there.",
+     "emph": [
+      "poke",
+      "stuck"
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.inside",
+      "place": "eso",
+      "item": "bone",
+      "fx": "scratch",
+      "label": "Throat"
+     },
+     "sfx": [
+      [
+       0.3,
+       "squish"
+      ]
+     ],
+     "min_dur": 4.4
+    },
+    {
+     "say": "That's why it feels like something is scratching every time you swallow.",
+     "emph": [
+      "scratching"
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.xray",
+      "item": "bone",
+      "mode": "stuck",
+      "person": "d",
+      "label": "Stuck!"
+     },
+     "sfx": [
+      [
+       0.4,
+       "gulp"
+      ]
+     ],
+     "min_dur": 4.4
+    },
+    {
+     "say": "If that feeling doesn't go away, a doctor can pull it out in minutes.",
+     "emph": [
+      "minutes."
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.room",
+      "act": "worry",
+      "person": "d"
+     }
+    },
+    {
+     "say": "Tip: eat fish slowly, and check each bite for bones.",
+     "emph": [
+      "slowly,"
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.room",
+      "act": "relief",
+      "person": "d"
+     }
+    }
+   ]
+  },
+  {
+   "title": "6. Two magnets",
+   "short": {
+    "title": "What happens if you swallow two magnets?"
+   },
+   "topic": {
+    "object": "magnet",
+    "verb": "swallow",
+    "verb_past": "swallowed",
+    "stakes": "high",
+    "first_action": "swallow"
+   },
+   "beats": [
+    {
+     "say": "Never swallow two magnets. Here's why.",
+     "emph": [
+      "two",
+      "magnets."
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.room",
+      "item": "magnet",
+      "act": "swallow",
+      "person": "a"
+     },
+     "sfx": [
+      [
+       0.02,
+       "whoosh"
+      ],
+      [
+       0.4,
+       "gulp"
+      ]
+     ],
+     "min_dur": 5.2
+    },
+    {
+     "say": "One magnet can pass like a coin. But two go down one after the other, and end up in different loops of your gut.",
+     "emph": [
+      "two",
+      "loops"
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.xray",
+      "item": "magnet",
+      "mode": "two",
+      "person": "a",
+      "label": "Intestines"
+     },
+     "sfx": [
+      [
+       0.25,
+       "plop"
+      ],
+      [
+       0.55,
+       "plop"
+      ]
+     ],
+     "min_dur": 5.4
+    },
+    {
+     "say": "Then they find each other, right through your intestine walls.",
+     "emph": [
+      "through"
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.xray",
+      "item": "magnet",
+      "mode": "two",
+      "person": "a",
+      "label": "Snap!"
+     },
+     "sfx": [
+      [
+       0.76,
+       "pop"
+      ]
+     ],
+     "min_dur": 4.4
+    },
+    {
+     "say": "And once they snap together, they won't let go.",
+     "emph": [
+      "snap"
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.xray",
+      "item": "magnet",
+      "mode": "hold",
+      "person": "a",
+      "label": "Stuck together"
+     },
+     "sfx": [
+      [
+       0.2,
+       "pop"
+      ]
+     ],
+     "min_dur": 4.2
+    },
+    {
+     "say": "Your gut keeps squeezing, but the magnets hold on, squeezing the walls tighter and tighter.",
+     "emph": [
+      "tighter"
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.inside",
+      "place": "gut",
+      "item": "magnet",
+      "label": "Squeeze"
+     },
+     "sfx": [
+      [
+       0.1,
+       "squish"
+      ],
+      [
+       0.5,
+       "squish"
+      ]
+     ],
+     "min_dur": 4.8
+    },
+    {
+     "say": "The walls get pinched between them, and that pressure can tear holes in your gut.",
+     "emph": [
+      "pinched",
+      "holes"
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.inside",
+      "place": "gut",
+      "item": "magnet",
+      "label": "Pinched walls"
+     },
+     "sfx": [
+      [
+       0.1,
+       "squish"
+      ],
+      [
+       0.5,
+       "squish"
+      ]
+     ],
+     "min_dur": 4.8
+    },
+    {
+     "say": "That's an emergency, and it often means surgery.",
+     "emph": [
+      "emergency,",
+      "surgery."
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.room",
+      "act": "pain",
+      "person": "a"
+     }
+    },
+    {
+     "say": "Doctors use an X-ray to find them, and they often have to take them out fast.",
+     "emph": [
+      "fast."
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.xray",
+      "item": "magnet",
+      "mode": "hold",
+      "person": "a",
+      "label": "X-ray"
+     },
+     "min_dur": 4.4
+    },
+    {
+     "say": "So keep tiny magnets away from little kids. They look just like candy.",
+     "emph": [
+      "kids."
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.lineup",
+      "fx": "danger"
+     },
+     "min_dur": 4.2
+    }
+   ]
+  },
+  {
+   "title": "7. A button battery",
+   "short": {
+    "title": "What happens if you swallow a button battery?",
+    "beats": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   },
+   "topic": {
+    "object": "button battery",
+    "verb": "swallow",
+    "verb_past": "swallowed",
+    "stakes": "high",
+    "clock": "two hours",
+    "first_action": "swallow"
+   },
+   "beats": [
+    {
+     "say": "Never swallow a button battery. Here's why.",
+     "emph": [
+      "button",
+      "battery."
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.room",
+      "item": "battery",
+      "act": "swallow",
+      "person": "e"
+     },
+     "sfx": [
+      [
+       0.02,
+       "whoosh"
+      ],
+      [
+       0.4,
+       "gulp"
+      ]
+     ],
+     "min_dur": 5.0
+    },
+    {
+     "say": "They're in remotes, watches, and toys, and they're shiny, so kids love them.",
+     "emph": [
+      "shiny,"
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.lineup",
+      "fx": "none"
+     },
+     "min_dur": 4.2
+    },
+    {
+     "say": "It's the most dangerous thing on this list, because it can get stuck in your esophagus.",
+     "emph": [
+      "stuck"
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.xray",
+      "item": "battery",
+      "mode": "stuck",
+      "person": "e",
+      "label": "Esophagus"
+     },
+     "sfx": [
+      [
+       0.35,
+       "gulp"
+      ]
+     ],
+     "min_dur": 4.4
+    },
+    {
+     "say": "There, it touches the wet lining, and an electric current starts flowing.",
+     "emph": [
+      "electric",
+      "current"
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.inside",
+      "place": "eso",
+      "item": "battery",
+      "fx": "current",
+      "label": "Electric current"
+     },
+     "sfx": [
+      [
+       0.2,
+       "bubbles"
+      ]
+     ],
+     "min_dur": 4.6
+    },
+    {
+     "say": "That current makes a chemical that burns through the tissue, in as little as two hours.",
+     "emph": [
+      "burns",
+      "two",
+      "hours."
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.inside",
+      "place": "eso",
+      "item": "battery",
+      "fx": "burn",
+      "label": "Chemical burn"
+     },
+     "sfx": [
+      [
+       0.1,
+       "bubbles"
+      ],
+      [
+       0.6,
+       "bubbles"
+      ]
+     ],
+     "min_dur": 5.0
+    },
+    {
+     "say": "It's a lot like the stuff in drain cleaner, and it keeps going until the battery is removed.",
+     "emph": [
+      "drain",
+      "cleaner,"
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.inside",
+      "place": "eso",
+      "item": "battery",
+      "fx": "burn",
+      "label": "Like drain cleaner"
+     },
+     "sfx": [
+      [
+       0.3,
+       "bubbles"
+      ]
+     ],
+     "min_dur": 4.8
+    },
+    {
+     "say": "So if anyone swallows one, especially a kid, go to the emergency room right away.",
+     "emph": [
+      "emergency",
+      "room"
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.room",
+      "act": "worry",
+      "person": "e"
+     }
+    },
+    {
+     "say": "So: gum, seeds, and bugs are no big deal. Coins and bones, keep an eye on them. But magnets and batteries are emergencies.",
+     "emph": [
+      "emergencies."
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.lineup",
+      "fx": "danger"
+     },
+     "sfx": [
+      [
+       0.1,
+       "ding"
+      ]
+     ],
+     "min_dur": 7.0
+    },
+    {
+     "say": "Which one surprised you the most? Tell me in the comments.",
+     "emph": [
+      "most?"
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.room",
+      "act": "relief",
+      "person": "a"
+     },
+     "sfx": [
+      [
+       0.3,
+       "ding"
+      ]
+     ],
+     "min_dur": 5.0
+    }
+   ]
+  }
+ ]
+}

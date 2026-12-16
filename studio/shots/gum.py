@@ -357,7 +357,7 @@ def s4(frames, vertical, spec):
         # the squeeze ring sits just behind the gum, strongest while it pushes
         x = tt * 3 - int(min(tt * 3, 2.999))
         amp = math.sin(math.pi * min(1.0, x / 0.75)) if x < 0.75 else 0.0
-        wave = ug - 0.022
+        wave = ug - 0.042  # squeeze ring stays behind the item (it pushes, it never swallows it)
         for uk, kb in zip(keys_u, blocks[1:]):
             kb.value = amp * math.exp(-((uk - wave) / 0.012) ** 2)
             kb.keyframe_insert("value", frame=f)

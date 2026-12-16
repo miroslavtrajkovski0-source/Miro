@@ -290,7 +290,7 @@ def intestine_tunnel(path, length_segs=520, ring=72, radius=0.8, squeeze_at=(), 
             sk = o.shape_key_add(name=f"squeeze{k}")
             for i in range(length_segs + 1):
                 u = i / length_segs
-                w = math.exp(-((u - uc) * total / 0.55) ** 2)
+                w = math.exp(-((u - uc) * total / 0.4) ** 2)
                 if w < 0.01:
                     continue
                 for j in range(ring):

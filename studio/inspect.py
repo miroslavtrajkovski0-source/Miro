@@ -167,7 +167,7 @@ def check_shot(spec, frames, vertical, rules):
     return out
 
 
-def scenes_main(ep_dir, vertical):
+def scenes_main(ep_dir, vertical, only=None):
     import importlib
     from .config import QUALITY, load_episode
     ep = load_episode(ep_dir)
@@ -177,10 +177,12 @@ def scenes_main(ep_dir, vertical):
     report = []
     for bid, beat in ep["_beats"].items():
         spec = beat["scene"]
-        if spec.get("type") != "shot":
+        if spec.get("type") != "shot" or (only and bid not in only):
             continue
         mod, fn = spec["shot"].split(".")
         rules = getattr(importlib.import_module(f"studio.shots.{mod}"), "CHECKS", {}).get(fn, [])
+        if callable(rules):  # rules can depend on the beat (e.g. only a swallow shot has to show the item)
+            rules = rules(spec)
         dur = timing.get(bid, {}).get("dur", beat.get("min_dur", 4))
         res = check_shot(spec, max(12, round(dur * fps)), vertical, rules)
         report.append((f"{bid} {spec['shot']} ({'9:16' if vertical else '16:9'})", res))
@@ -302,10 +304,11 @@ def main(argv=None):
     ap.add_argument("mode", choices=["scenes", "video"])
     ap.add_argument("episode")
     ap.add_argument("--vertical", action="store_true")
+    ap.add_argument("--beats", default=None, help="comma-separated beat ids (default: all)")
     a = ap.parse_args(argv)
     ep_dir = Path(a.episode)
     if a.mode == "scenes":
-        rep = scenes_main(ep_dir, a.vertical)
+        rep = scenes_main(ep_dir, a.vertical, set(a.beats.split(",")) if a.beats else None)
         worst = write_report(rep, ep_dir / "build" / f"inspect_scenes{'_v' if a.vertical else ''}.md",
                              f"Shot logic ({'9:16' if a.vertical else '16:9'})")
     else:
