@@ -407,7 +407,7 @@ def camera(spec, frames, vertical):
     cam.data.dof.use_dof = spec.get("dof", True)
     cam.data.dof.focus_object = target
     cam.data.dof.aperture_fstop = spec.get("fstop", 2.2)
-    d = spec.get("distance", DIST.get(spec.get("type"), 6.5)) * (1.5 if vertical else 1.0)
+    d = spec.get("distance", DIST.get(spec.get("type"), 6.5)) * (1.2 if vertical else 1.0)
     move = spec.get("camera", "push_in")
     a0 = math.radians(spec.get("angle", -20))
     h = spec.get("height", 1.2)
