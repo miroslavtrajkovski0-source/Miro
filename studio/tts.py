@@ -52,7 +52,7 @@ def _voiced_span(a, sr):
     return (on[0] / 100, (on[-1] + 1) / 100) if len(on) else (0.0, len(a) / sr)
 
 
-def speak(k, text, style, speed, lang, pauses):
+def speak(k, text, style, speed, lang, pauses, pitch=0.0):
     """One sentence at a time, joined with a pause. Returns audio, sample rate and word timings.
 
     Kokoro can rush a short sentence that follows a longer one in the same batch; voicing each
@@ -62,6 +62,9 @@ def speak(k, text, style, speed, lang, pauses):
     out, words, sr, t = [], [], 24000, 0.0
     for i, p in enumerate(parts):
         a, sr = k.create(p, voice=style, speed=speed, lang=lang, clause_pause=pauses["clause"])
+        if pitch:  # brighter / younger timbre without changing timing
+            import librosa
+            a = librosa.effects.pitch_shift(a, sr=sr, n_steps=pitch).astype(np.float32)
         s0, s1 = _voiced_span(a, sr)
         for w in word_times(p, s1 - s0):
             words.append({"w": w["w"], "s": round(t + s0 + w["s"], 3), "e": round(t + s0 + w["e"], 3)})
@@ -104,16 +107,17 @@ def main(argv=None):
     voice, lang, speed = ep.get("voice", "am_michael"), ep.get("lang", "en-us"), ep.get("speed", 1.08)
     style = voice_style(k, voice)
     pauses = ep.get("pauses", {"sentence": 0.22, "clause": 0.08})
+    pitch = float(ep.get("pitch", 0))
     for bid, beat in ep["_beats"].items():
         text = beat["say"].strip()
         wav = out / f"{bid}.wav"
         sp = beat.get("speed", speed)  # a beat can slow down for a punchline
-        key = f"{voice}|{sp}|{pauses}|{text}"
+        key = f"{voice}|{sp}|{pitch}|{pauses}|{text}"
         if bid in timing and timing[bid].get("key") == key and wav.exists():
             speech_len = sf.info(wav).duration
             timing[bid]["dur"] = round(max(beat.get("min_dur", 0), speech_len), 3)
             continue
-        samples, sr, words = speak(k, text, style, sp, lang, pauses)
+        samples, sr, words = speak(k, text, style, sp, lang, pauses, pitch)
         samples = np.concatenate([samples, np.zeros(int(TAIL * sr), dtype=samples.dtype)])
         sf.write(wav, samples, sr)
         dur = max(beat.get("min_dur", 0), len(samples) / sr)

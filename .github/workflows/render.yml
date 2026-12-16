@@ -103,7 +103,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "${{ env.PY }}", cache: pip, cache-dependency-path: "requirements-*.txt" }
       - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg fonts-inter
-      - run: pip install numpy soundfile faster-whisper
+      - run: pip install numpy soundfile pillow faster-whisper
       - uses: actions/download-artifact@v4
         with: { name: audio, path: "${{ env.EP }}/build/audio" }
       - uses: actions/download-artifact@v4
@@ -120,6 +120,11 @@ jobs:
         run: python -m studio.inspect video "$EP"
       - uses: actions/download-artifact@v4
         with: { name: inspect-scenes, path: "${{ env.EP }}/output/review" }
+      - name: Hook + title bot, thumbnail bot
+        continue-on-error: true
+        run: |
+          python -m studio.hooks text "$EP" && cp "$EP/build/hooks.md" "$EP/output/review/hooks.md"
+          python -m studio.hooks thumb "$EP"
       - name: Upload package (titles, descriptions, tags)
         run: python -m studio.package "$EP"
       - uses: actions/upload-artifact@v4
@@ -127,6 +132,7 @@ jobs:
       - name: Release (direct .mp4 download links)
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
+          shopt -s nullglob
           TAG="${{ inputs.episode }}-${{ github.run_number }}"
-          gh release create "$TAG" "$EP"/output/*.mp4 "$EP"/output/*.md "$EP"/output/qc.txt "$EP"/output/review/* \
+          gh release create "$TAG" "$EP"/output/*.mp4 "$EP"/output/*.md "$EP"/output/qc.txt "$EP"/output/review/* "$EP"/output/thumb_*.jpg \
             --title "${{ inputs.episode }} (${{ inputs.quality }}) #${{ github.run_number }}" --notes-file "$EP/output/package.md"
