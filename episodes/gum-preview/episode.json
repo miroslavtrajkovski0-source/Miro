@@ -1,0 +1,90 @@
+{
+ "id": "gum-preview",
+ "title": "What Happens If You Swallow Gum?",
+ "voice": "am_fenrir*0.5+am_puck*0.5",
+ "lang": "en-us",
+ "speed": 0.95,
+ "quality": "final",
+ "min_long_seconds": 5,
+ "music": {
+  "bpm": 104,
+  "key": "C",
+  "mood": "playful",
+  "seed": 3,
+  "volume": 0.22
+ },
+ "upload": {
+  "title": "What Happens If You Swallow Gum? (preview)",
+  "description": "Does swallowed gum really stay in your stomach for seven years? Here's what actually happens inside your body.",
+  "tags": [
+   "gum",
+   "human body",
+   "digestion",
+   "what happens if",
+   "3d animation"
+  ]
+ },
+ "chapters": [
+  {
+   "title": "What happens if you swallow gum?",
+   "short": {
+    "title": "What happens if you swallow gum?"
+   },
+   "beats": [
+    {
+     "say": "You're blowing a bubble, when it suddenly pops. And you swallow the whole thing!",
+     "emph": [
+      "pops.",
+      "swallow"
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "gum.s1"
+     },
+     "min_dur": 5.4,
+     "sfx": [
+      [
+       0.02,
+       "chew"
+      ],
+      [
+       0.35,
+       "pop"
+      ],
+      [
+       0.42,
+       "gasp"
+      ],
+      [
+       0.52,
+       "gulp"
+      ]
+     ]
+    },
+    {
+     "say": "The gum slides down your esophagus, and drops right into your stomach.",
+     "emph": [
+      "esophagus,",
+      "stomach."
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "gum.s2",
+      "label": "Esophagus"
+     },
+     "min_dur": 4.0,
+     "sfx": [
+      [
+       0.86,
+       "plop"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "pauses": {
+  "sentence": 0.2,
+  "clause": 0.07
+ }
+}
