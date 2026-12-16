@@ -62,6 +62,8 @@ def main(argv=None):
         text = beat["say"].strip()
         wav = out / f"{bid}.wav"
         if bid in timing and timing[bid].get("text") == text and wav.exists():
+            speech_len = sf.info(wav).duration
+            timing[bid]["dur"] = round(max(beat.get("min_dur", 0), speech_len), 3)
             continue
         samples, sr = k.create(text, voice=voice, speed=speed, lang=lang)
         samples = np.concatenate([samples, np.zeros(int(TAIL * sr), dtype=samples.dtype)])

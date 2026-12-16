@@ -1,0 +1,95 @@
+{
+ "id": "gum-test",
+ "title": "What Happens If You Swallow Gum?",
+ "voice": "am_michael",
+ "lang": "en-us",
+ "speed": 1.0,
+ "quality": "final",
+ "min_long_seconds": 15,
+ "music": {
+  "bpm": 100,
+  "key": "E",
+  "mood": "mystery",
+  "seed": 7
+ },
+ "upload": {
+  "title": "What Happens If You Swallow Gum?",
+  "description": "Does swallowed gum really stay in your stomach for seven years? Here's what actually happens inside your body.",
+  "tags": [
+   "gum",
+   "human body",
+   "digestion",
+   "what happens if",
+   "3d animation"
+  ]
+ },
+ "chapters": [
+  {
+   "title": "What happens if you swallow gum?",
+   "short": {
+    "title": "What happens if you swallow gum?"
+   },
+   "beats": [
+    {
+     "say": "You're chewing gum, and suddenly... you swallow it.",
+     "emph": [
+      "swallow"
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "gum.s1"
+     },
+     "min_dur": 4.2
+    },
+    {
+     "say": "So is it stuck inside you for seven years?",
+     "emph": [
+      "seven",
+      "years?"
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "gum.s2",
+      "label": "Esophagus"
+     },
+     "min_dur": 3.6
+    },
+    {
+     "say": "Your stomach acid can't actually break gum down.",
+     "emph": [
+      "can't"
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "gum.s3",
+      "label": "Stomach acid"
+     },
+     "min_dur": 3.6
+    },
+    {
+     "say": "But it doesn't have to. Your gut muscles just squeeze it along with everything else,",
+     "emph": [
+      "squeeze"
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "gum.s4",
+      "label": "Intestines"
+     },
+     "min_dur": 5.3
+    },
+    {
+     "say": "and in a few days, it's gone.",
+     "emph": [
+      "gone."
+     ],
+     "scene": {
+      "type": "shot",
+      "shot": "gum.s5"
+     },
+     "min_dur": 3.0
+    }
+   ]
+  }
+ ]
+}

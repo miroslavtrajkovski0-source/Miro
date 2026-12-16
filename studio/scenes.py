@@ -182,7 +182,7 @@ def p_cell(c):
 
 def p_bacteria(c):
     g = empty("bacteria")
-    body = prim("sphere", scale=(0.55, 0.55, 1.1), rot=(0, math.radians(70), 0), color=c.get("color", "#80ed99"), parent=g)
+    prim("sphere", scale=(0.55, 0.55, 1.1), rot=(0, math.radians(70), 0), color=c.get("color", "#80ed99"), parent=g)
     for i in range(10):
         a = i / 10 * math.tau
         prim("cylinder", (math.cos(a) * 0.9, math.sin(a) * 0.5, math.sin(a) * 0.3), (0.03, 0.03, 0.5),
@@ -604,6 +604,11 @@ def build_beat(spec, frames, palette, vertical=False):
     reset()
     sc = bpy.context.scene
     sc.frame_start, sc.frame_end = 1, frames
+    if spec.get("type") == "shot":  # hand-made story shot (studio/shots/<episode>.py)
+        from . import shots
+        shots.run(spec["shot"], frames, vertical, spec)
+        bpy.app.handlers.frame_change_pre.clear()
+        return sc
     stage(spec, palette)
     decorations(spec, palette, frames)
     BEATS.get(spec.get("type", "hero"), beat_hero)(spec, frames, palette)

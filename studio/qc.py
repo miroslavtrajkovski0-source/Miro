@@ -29,6 +29,8 @@ def main(argv=None):
     ap.add_argument("episode")
     a = ap.parse_args(argv)
     out = Path(a.episode) / "output"
+    ep = json.loads((Path(a.episode) / "episode.json").read_text(encoding="utf-8"))
+    min_long = float(ep.get("min_long_seconds", MIN_LONG))
     fail, report = False, []
     for f in sorted(out.glob("*.mp4")):
         info = probe(f)
@@ -36,8 +38,8 @@ def main(argv=None):
         v = next(s for s in info["streams"] if s["codec_type"] == "video")
         gaps = silence(f)
         line = f"{f.name}: {dur / 60:.2f} min, {v['width']}x{v['height']}, silent gaps>1.2s: {gaps}"
-        if f.stem == "long" and dur < MIN_LONG:
-            line += "  FAIL: shorter than 5:00"
+        if f.stem == "long" and dur < min_long:
+            line += f"  FAIL: shorter than {min_long:.0f} s"
             fail = True
         if f.stem.startswith("short") and dur > MAX_SHORT:
             line += "  WARN: over 60 s"
