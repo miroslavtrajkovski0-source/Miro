@@ -45,3 +45,18 @@ Voices (Kokoro): am_michael, am_adam, am_eric, af_heart, af_bella, bm_george, bf
 Music: by default an original loop is synthesised for every episode (`studio/music.py`, no samples, no licence needed). Tune it with `"music": {"bpm": 96, "key": "D", "mood": "curious|mystery|tense", "seed": 4}`. To use your own track instead, drop it into `episodes/<id>/` or `assets/music/` and check its licence allows YouTube use. It is looped and ducked under the voice automatically.
 
 Shorts must stay under 60 s: pick a subset with `"short": {"title": "...", "beats": [1, 2, 3, 5]}` (1-based beat numbers within the chapter) and make sure the first beat works as an opener.
+
+## Story mode (preferred since gum-test): real mini-stories in a furnished world
+The person liked this much more than abstract clay scenes: a person in a furnished room, cause -> effect, x-ray and inside-the-body shots. Use `"scene": {"type": "shot", "shot": "<module>.<fn>", ...}`; shots live in `studio/shots/`. `studio/shots/swallow.py` is generic and reusable:
+- `swallow.room` - `act`: swallow (tosses `item` into the mouth, gulp with throat bulge) | yawn_bug | relief | pain | worry; `person`: a-e.
+- `swallow.xray` - `item`, `mode`: travel | stuck | pass | hold | two (two magnets).
+- `swallow.inside` - `place`: stomach | gut | eso; `item`; `fx`: sprout | wither | digest_bug | current | burn | scratch.
+- `swallow.lineup` - all items on the coffee table; `fx`: danger | none.
+Items: gum, seed, bug, coin, bone, magnet, battery (`make_item`). Add a `CHECKS` table (or a function of the spec) for every new shot so the logic checker knows what must be on screen.
+
+## Before the render
+1. Hooks + titles: put a `topic` block on the episode and each chapter, run `python -m studio.hooks text episodes/<id>`, use the best-scoring hook as each chapter's first line (it is also the Short's first second) and the best title for `upload.title`.
+2. Voice: default `"voice": "am_fenrir*0.7+am_puck*0.3", "pitch": 2.0, "speed": 0.93` (clear, warm, a bit young). Never clone a real person's voice. Per-beat `speed` slows punchlines. Short sentences, second person, ~200 wpm.
+3. SFX per beat: `"sfx": [[0.35, "pop"], [0.52, "gulp"]]` (fraction of the beat or seconds) from `studio/sfx.py`: whoosh pop chew gasp gulp squish bubbles plop ding flush.
+4. Music: `"music": {"mood": "playful", "volume": 0.2}`.
+5. Logic checker: `python -m studio.inspect scenes episodes/<id>` and `--vertical`; fix every FAIL (the workflow refuses to render otherwise). After the render the workflow also runs `inspect video` (black/frozen frames, pace, speech-to-text) and the thumbnail bot (`thumbnail_text` on the episode: 2-4 words).
