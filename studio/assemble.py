@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
+from . import sfx as sfx_lib
 from .config import QUALITY, load_episode, parts
 
 SR = 24000
@@ -23,42 +24,36 @@ def run(cmd):
 
 # ---------------------------------------------------------------- audio
 
-def whoosh(sec=0.35, seed=0):
-    rng = np.random.default_rng(seed)
-    n = int(sec * SR)
-    noise = rng.standard_normal(n)
-    # sweep a simple one-pole low-pass from dark to bright and back
-    t = np.linspace(0, 1, n)
-    cutoff = 0.02 + 0.25 * np.sin(np.pi * t) ** 2
-    y, acc = np.zeros(n), 0.0
-    for i in range(n):
-        acc += cutoff[i] * (noise[i] - acc)
-        y[i] = acc
-    env = np.sin(np.pi * t) ** 1.5
-    return (y * env / (np.abs(y).max() + 1e-9) * 0.22).astype(np.float32)
+def build_audio(beats, timing, ep_dir, fps, out_wav, ep=None):
+    """Voice on the left channel, SFX on the right (mixed later). A soft whoosh on every cut,
+    plus the foley each beat asks for in "sfx"."""
+    cache = {}
 
+    def snd(name):
+        if name not in cache:
+            cache[name] = sfx_lib.make(name)
+        return cache[name]
 
-def pop_sfx(sec=0.12):
-    t = np.linspace(0, sec, int(sec * SR))
-    f = 900 * np.exp(-t * 25) + 180
-    return (np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 30) * 0.18).astype(np.float32)
-
-
-def build_audio(beats, timing, ep_dir, fps, out_wav):
-    w, p = whoosh(), pop_sfx()
     segs, t = [], 0.0
     lens = [max(12, round(timing[b]["dur"] * fps)) / fps for b in beats]
-    total = int(sum(lens) * SR) + SR
+    total = int(sum(lens) * SR) + 2 * SR
     voice = np.zeros(total, np.float32)
     sfx = np.zeros(total, np.float32)
-    for b, L in zip(beats, lens):
+    beat_specs = (ep or {}).get("_beats", {})
+
+    def put(sound, at):
+        a = max(0, int(at * SR))
+        sfx[a:a + len(sound)] += sound[: max(0, total - a)]
+
+    for k, (b, L) in enumerate(zip(beats, lens)):
         s = int(t * SR)
         v, _ = sf.read(ep_dir / "build" / "audio" / f"{b}.wav", dtype="float32")
         v = v[: int(L * SR)]
         voice[s:s + len(v)] += v
-        sfx[s:s + len(w)] += w
-        ps = s + int(0.25 * SR)
-        sfx[ps:ps + len(p)] += p
+        if k:
+            put(snd("whoosh") * 0.7, t - 0.12)
+        for at, name in beat_specs.get(b, {}).get("sfx", []):
+            put(snd(name), t + (at * L if at <= 1.0 else at))
         segs.append((b, t, L))
         t += L
     n = int(t * SR)
@@ -141,7 +136,7 @@ def make_output(name, clip_list, ep, ep_dir, timing, vertical, title=None, chapt
     lst = work / "clips.txt"
     lst.write_text("".join(f"file '{Path(c).resolve()}'\n" for _, c in clip_list))
     run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", str(work / "video.mp4")])
-    segs, total = build_audio(beats, timing, ep_dir, fps, work / "stems.wav")
+    segs, total = build_audio(beats, timing, ep_dir, fps, work / "stems.wav", ep)
     if chapters is not None:
         chapters = [(n, segs[i][1], segs[j][1] + segs[j][2]) for n, i, j in chapters]
     build_ass(segs, timing, ep, vertical, work / "subs.ass", title, chapters)
@@ -151,7 +146,8 @@ def make_output(name, clip_list, ep, ep_dir, timing, vertical, title=None, chapt
     af = "[0:a]pan=mono|c0=c0[v];[0:a]pan=mono|c0=c1[s];"
     if music:
         inputs += ["-stream_loop", "-1", "-i", str(music)]
-        af += ("[1:a]aresample=24000,pan=mono|c0=c0,volume=0.30[m0];[v]asplit[v1][vk];"
+        mvol = ep.get("music", {}).get("volume", 0.3)
+        af += (f"[1:a]aresample=24000,pan=mono|c0=c0,volume={mvol}[m0];[v]asplit[v1][vk];"
                "[m0][vk]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=400[m];"
                "[v1][s][m]amix=inputs=3:normalize=0:duration=first[a]")
     else:

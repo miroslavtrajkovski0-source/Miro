@@ -18,6 +18,7 @@ PROGRESSIONS = {
     "curious": [(0, "maj"), (9, "min"), (5, "maj"), (7, "maj")],   # I vi IV V
     "mystery": [(9, "min"), (5, "maj"), (0, "maj"), (7, "maj")],   # vi IV I V
     "tense": [(9, "min"), (7, "maj"), (5, "maj"), (4, "maj")],     # vi V IV III
+    "playful": [(0, "maj"), (7, "maj"), (9, "min"), (5, "maj")],   # I V vi IV, bright and light
 }
 CHORD = {"maj": (0, 4, 7), "min": (0, 3, 7)}
 
@@ -75,7 +76,62 @@ def hat(n, rng):
     return x * np.exp(-t * 60) * 0.25
 
 
+def epiano(f, n):
+    """Soft electric-piano note: sine + a quiet bell partial, fast attack, gentle decay."""
+    t = np.arange(n) / SR
+    x = np.sin(2 * np.pi * f * t) + 0.25 * np.sin(2 * np.pi * 2 * f * t) * np.exp(-t * 6) \
+        + 0.08 * np.sin(2 * np.pi * 3.98 * f * t) * np.exp(-t * 14)
+    return x * np.minimum(1, t / 0.006) * np.exp(-t * 2.2) * np.clip((n / SR - t) / 0.05, 0, 1)
+
+
+def shaker(n, rng):
+    t = np.arange(n) / SR
+    x = rng.standard_normal(n)
+    x = x - lowpass(x, 5000)
+    return x * np.minimum(1, t / 0.01) * np.exp(-t * 45) * 0.18
+
+
+def playful_loop(bpm, key, seed, bars):
+    """Light, bouncy underscore for explainers: e-piano offbeat chords, round bass, shaker."""
+    rng = np.random.default_rng(seed)
+    beat = 60 / bpm
+    bar_n = int(4 * beat * SR)
+    out = np.zeros(bar_n * bars)
+    root = 60 + NOTES[key]
+    prog = PROGRESSIONS["playful"]
+    q, e = bar_n // 4, bar_n // 8
+    for b in range(bars):
+        deg, kind = prog[b % 4]
+        notes = [root + deg + i for i in CHORD[kind]]
+        notes = [m - 12 if m > root + 9 else m for m in notes]
+        s = b * bar_n
+        for k in (0, 3, 6):  # syncopated stabs: 1, the "and" of 2, 4
+            st = s + k * e
+            L = min(e * 2, len(out) - st)
+            for m in notes:
+                out[st:st + L] += epiano(hz(m), L) * 0.12
+        for k, (off, mul) in enumerate(((0, 0), (3, 0), (4, 7), (6, 12))):  # bass: root, root, fifth, octave
+            st = s + off * e
+            L = min(e * (3 if k == 0 else 2), len(out) - st)
+            out[st:st + L] += np.sin(2 * np.pi * hz(root + deg - 24 + mul) * np.arange(L) / SR) * adsr(L, 0.01, 0.15, 0.5, 0.05) * 0.3
+        if b >= 1:
+            for k in range(8):
+                st = s + k * e
+                out[st:st + e] += shaker(e, rng) * (1.0 if k % 2 else 0.6)
+        if b >= 2:
+            for k in (0, 2):
+                st = s + k * q
+                out[st:st + q] += kick(q) * 0.25
+    return out
+
+
 def make_loop(bpm=96, key="C", mood="curious", seed=1, bars=16):
+    if mood == "playful":
+        out = playful_loop(bpm, key, seed, bars)
+        out = out / (np.abs(out).max() + 1e-9) * 0.8
+        d = int(0.011 * SR)
+        right = np.concatenate([np.zeros(d), out[:-d]])
+        return np.stack([out, 0.85 * right + 0.15 * out], 1).astype(np.float32)
     rng = np.random.default_rng(seed)
     beat = 60 / bpm
     bar_n = int(4 * beat * SR)

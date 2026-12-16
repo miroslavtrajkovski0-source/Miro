@@ -31,7 +31,7 @@ def ensure_models(model_dir):
 
 
 def word_times(text, dur):
-    """Approximate per-word timings by character weight (good enough for 2-3 word captions)."""
+    """Approximate per-word timings by character weight (fallback when there is no audio)."""
     words = text.split()
     weights = [len(re.sub(r"\W", "", w)) + 1.5 + (2.0 if w[-1:] in ",.;:!?" else 0) for w in words]
     total = sum(weights) or 1
@@ -41,6 +41,50 @@ def word_times(text, dur):
         out.append({"w": w, "s": round(t, 3), "e": round(t + d, 3)})
         t += d
     return out
+
+
+def _voiced_span(a, sr):
+    """Start/end (seconds) of the audible part of a clip."""
+    hop = int(sr * 0.01)
+    x = a[: len(a) // hop * hop].reshape(-1, hop)
+    rms = np.sqrt((x.astype(np.float64) ** 2).mean(axis=1))
+    on = np.nonzero(rms > max(rms.max() * 0.05, 1e-4))[0]
+    return (on[0] / 100, (on[-1] + 1) / 100) if len(on) else (0.0, len(a) / sr)
+
+
+def speak(k, text, style, speed, lang, pauses):
+    """One sentence at a time, joined with a pause. Returns audio, sample rate and word timings.
+
+    Kokoro can rush a short sentence that follows a longer one in the same batch; voicing each
+    sentence alone avoids that, and because we know where every sentence lands, captions stay
+    in sync (words inside a sentence are spread by length)."""
+    parts = [p for p in re.split(r"(?<=[.!?])\s+", text.strip()) if p]
+    out, words, sr, t = [], [], 24000, 0.0
+    for i, p in enumerate(parts):
+        a, sr = k.create(p, voice=style, speed=speed, lang=lang, clause_pause=pauses["clause"])
+        s0, s1 = _voiced_span(a, sr)
+        for w in word_times(p, s1 - s0):
+            words.append({"w": w["w"], "s": round(t + s0 + w["s"], 3), "e": round(t + s0 + w["e"], 3)})
+        out.append(a)
+        t += len(a) / sr
+        if i < len(parts) - 1:
+            out.append(np.zeros(int(pauses["sentence"] * sr), dtype=a.dtype))
+            t += pauses["sentence"]
+    return np.concatenate(out), sr, words
+
+
+def voice_style(k, spec):
+    """'am_michael' or a blend like 'am_fenrir*0.5+am_puck*0.5' (a new voice, not anyone's clone)."""
+    if "+" not in spec and "*" not in spec:
+        return spec
+    total, acc = 0.0, None
+    for part in spec.split("+"):
+        name, _, w = part.partition("*")
+        w = float(w or 1)
+        v = k.get_voice_style(name.strip()) * w
+        acc = v if acc is None else acc + v
+        total += w
+    return (acc / total).astype(np.float32)
 
 
 def main(argv=None):
@@ -58,19 +102,22 @@ def main(argv=None):
     timing = json.loads(tim_path.read_text()) if tim_path.exists() else {}
     k = Kokoro(*map(str, ensure_models(Path(a.models))))
     voice, lang, speed = ep.get("voice", "am_michael"), ep.get("lang", "en-us"), ep.get("speed", 1.08)
+    style = voice_style(k, voice)
+    pauses = ep.get("pauses", {"sentence": 0.22, "clause": 0.08})
     for bid, beat in ep["_beats"].items():
         text = beat["say"].strip()
         wav = out / f"{bid}.wav"
-        if bid in timing and timing[bid].get("text") == text and wav.exists():
+        sp = beat.get("speed", speed)  # a beat can slow down for a punchline
+        key = f"{voice}|{sp}|{pauses}|{text}"
+        if bid in timing and timing[bid].get("key") == key and wav.exists():
             speech_len = sf.info(wav).duration
             timing[bid]["dur"] = round(max(beat.get("min_dur", 0), speech_len), 3)
             continue
-        samples, sr = k.create(text, voice=voice, speed=speed, lang=lang)
+        samples, sr, words = speak(k, text, style, sp, lang, pauses)
         samples = np.concatenate([samples, np.zeros(int(TAIL * sr), dtype=samples.dtype)])
         sf.write(wav, samples, sr)
-        speech = len(samples) / sr - TAIL
         dur = max(beat.get("min_dur", 0), len(samples) / sr)
-        timing[bid] = {"text": text, "dur": round(dur, 3), "words": word_times(text, speech)}
+        timing[bid] = {"text": text, "key": key, "dur": round(dur, 3), "words": words}
         print(f"[tts] {bid} {dur:.2f}s", flush=True)
     tim_path.write_text(json.dumps(timing, indent=1))
     total = sum(timing[b]["dur"] for b in ep["_beats"])

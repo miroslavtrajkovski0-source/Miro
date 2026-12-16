@@ -58,6 +58,21 @@ def flesh_material(name, color, emit=0.0, wet=True):
     return m
 
 
+def glassy(m, amount=0.45):
+    """Make an organ material partly see-through, so what travels inside it stays visible."""
+    nt = m.node_tree
+    out = nt.nodes["Material Output"]
+    bsdf = nt.nodes["Principled BSDF"]
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    mix.inputs["Fac"].default_value = amount
+    nt.links.new(bsdf.outputs[0], mix.inputs[1])
+    nt.links.new(tr.outputs[0], mix.inputs[2])
+    nt.links.new(mix.outputs[0], out.inputs["Surface"])
+    m["see_through"] = True
+    return m
+
+
 def set_xray(objs, amount_frames=None, color="#9fd8ff"):
     """Swap every material on these objects for the x-ray shell (instant). Returns the material."""
     xm = xray_material(color=color)
@@ -91,7 +106,14 @@ def body_landmarks(rig):
     bpy.context.view_layer.update()
     P = lambda b: rig.matrix_world @ rig.pose.bones[b].head  # noqa: E731
     T = lambda b: rig.matrix_world @ rig.pose.bones[b].tail  # noqa: E731
-    return {"mouth": (P("head") * 0.4 + T("head") * 0.6) + Vector((0, -0.06, -0.02)),
+    pb = rig.pose.bones
+    if "oris01" in pb and "oris05" in pb:  # lips -> back of the mouth (start of the throat)
+        lips = (T("oris01") + T("oris05")) / 2
+        fwd = (rig.matrix_world.to_3x3() @ Vector((0, -1, 0))).normalized()
+        mouth = lips - fwd * 0.06 + Vector((0, 0, -0.01))
+    else:
+        mouth = (P("head") * 0.4 + T("head") * 0.6) + Vector((0, -0.06, -0.02))
+    return {"mouth": mouth,
             "neck": P("neck01"), "chest": P("spine03"), "belly": P("spine04"), "hip": P("spine05"),
             "head": P("head")}
 
@@ -100,8 +122,8 @@ def gut(rig):
     """Esophagus + stomach + coiled intestines inside the character. Returns dict of objects and path points."""
     L = body_landmarks(rig)
     mouth, neck, chest, belly, hip = L["mouth"], L["neck"], L["chest"], L["belly"], L["hip"]
-    pink = flesh_material("eso", "#e07a8a", emit=0.6)
-    eso_pts = [mouth + Vector((0, 0.05, 0)), neck + Vector((0, 0.02, 0)), chest + Vector((0.0, 0.03, 0)),
+    pink = glassy(flesh_material("eso", "#e07a8a", emit=0.6), 0.55)
+    eso_pts = [mouth, neck + Vector((0, 0.02, 0)), chest + Vector((0.0, 0.03, 0)),
                belly + Vector((0.03, 0.0, 0.08))]
     eso = tube("esophagus", eso_pts, 0.017, pink)
     # stomach: J-shaped bean
@@ -113,7 +135,7 @@ def gut(rig):
         e.co, e.radius = (c.x + dx, c.y, c.z + dz), r
     stomach = bpy.data.objects.new("stomach", mb)
     bpy.context.collection.objects.link(stomach)
-    stomach.data.materials.append(flesh_material("stomach_m", "#ef8f6f", emit=0.5))
+    stomach.data.materials.append(glassy(flesh_material("stomach_m", "#ef8f6f", emit=0.5), 0.35))
     # intestines: a meandering loop that fills the lower belly
     import random
     rnd = random.Random(5)
@@ -127,7 +149,7 @@ def gut(rig):
             xs.reverse()
         for x in xs:
             coil.append(base + Vector((x + rnd.uniform(-0.01, 0.01), rnd.uniform(-0.02, 0.02), z + rnd.uniform(-0.008, 0.008))))
-    gut_m = flesh_material("gut_m", "#f2a07b", emit=0.45)
+    gut_m = glassy(flesh_material("gut_m", "#f2a07b", emit=0.45), 0.4)
     intest = tube("intestines", coil, 0.016, gut_m, resolution=8)
     return {"eso": eso, "stomach": stomach, "intestines": intest, "eso_pts": eso_pts, "coil": coil,
             "stomach_center": c}

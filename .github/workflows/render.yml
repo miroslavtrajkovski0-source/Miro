@@ -46,9 +46,31 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: audio, path: "${{ env.EP }}/build/audio", retention-days: 3 }
 
+  inspect:
+    name: shot logic check
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ env.PY }}", cache: pip, cache-dependency-path: "requirements-*.txt" }
+      - name: System libraries for Blender
+        run: sudo apt-get update -q && sudo apt-get install -y -q libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6
+      - run: pip install -r requirements-render.txt
+      - uses: actions/download-artifact@v4
+        with: { name: audio, path: "${{ env.EP }}/build/audio" }
+      - name: Every shot makes sense (16:9)
+        run: python -m studio.inspect scenes "$EP"
+      - name: Every shot makes sense (9:16 Shorts)
+        if: inputs.shorts == 'yes'
+        run: python -m studio.inspect scenes "$EP" --vertical
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: inspect-scenes, path: "${{ env.EP }}/build/inspect_scenes*.md", retention-days: 7 }
+
   render:
     name: render ${{ matrix.id }}
-    needs: prepare
+    needs: [prepare, inspect]
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -74,14 +96,14 @@ jobs:
         with: { name: "clips-${{ matrix.id }}", path: "${{ env.EP }}/build/clips", retention-days: 3 }
 
   assemble:
-    needs: [prepare, render]
+    needs: [prepare, inspect, render]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "${{ env.PY }}", cache: pip, cache-dependency-path: "requirements-*.txt" }
       - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg fonts-inter
-      - run: pip install numpy soundfile
+      - run: pip install numpy soundfile faster-whisper
       - uses: actions/download-artifact@v4
         with: { name: audio, path: "${{ env.EP }}/build/audio" }
       - uses: actions/download-artifact@v4
@@ -92,6 +114,12 @@ jobs:
           python -m studio.assemble "$EP" --quality "${{ inputs.quality }}" $ONLY
       - name: Quality check
         run: python -m studio.qc "$EP"
+      - name: Frame + narration check (black/frozen frames, pace, speech-to-text)
+        id: inspect
+        continue-on-error: true
+        run: python -m studio.inspect video "$EP"
+      - uses: actions/download-artifact@v4
+        with: { name: inspect-scenes, path: "${{ env.EP }}/output/review" }
       - name: Upload package (titles, descriptions, tags)
         run: python -m studio.package "$EP"
       - uses: actions/upload-artifact@v4
@@ -100,5 +128,5 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           TAG="${{ inputs.episode }}-${{ github.run_number }}"
-          gh release create "$TAG" "$EP"/output/*.mp4 "$EP"/output/*.md "$EP"/output/qc.txt \
+          gh release create "$TAG" "$EP"/output/*.mp4 "$EP"/output/*.md "$EP"/output/qc.txt "$EP"/output/review/* \
             --title "${{ inputs.episode }} (${{ inputs.quality }}) #${{ github.run_number }}" --notes-file "$EP/output/package.md"

@@ -94,7 +94,7 @@ def s1(frames, vertical, spec):
     sets.living_room()
     rig, body = _man()
     F = frames
-    fb0, fpop, fgasp, fg0, fg1 = int(F * .16), int(F * .4), int(F * .46), int(F * .54), int(F * .82)
+    fb0, fpop, fgasp, fg0, fg1 = int(F * .16), int(F * .35), int(F * .42), int(F * .5), int(F * .8)
     key_pose(rig, 1)
     _chew(rig, 1, fb0 + 4)
     mouth, fwd = _mouth(rig), _head_fwd(rig)
@@ -102,6 +102,7 @@ def s1(frames, vertical, spec):
     lips = mouth.copy()
     mouth = mouth + Vector((0, 0, 0.012))
     bub = organs.gum_ball(mouth + fwd * 0.004, r=0.07, color="#ff7ab8")
+    bub.name = "bubble"
     bub.modifiers["lumpy"].strength = 0.002
     bub.scale = (1, 1, 1)
     bm = bub.active_material.node_tree.nodes["Principled BSDF"]
@@ -120,6 +121,7 @@ def s1(frames, vertical, spec):
     centre = mouth + fwd * 0.07
     for i in range(5):
         sh = organs.gum_ball(centre, r=0.008, color="#ff7ab8")
+        sh.name = "shred"
         sh.scale = (1.4, 1.4, 0.25)
         sh.hide_render = True
         sh.keyframe_insert("hide_render", frame=fpop - 1)
@@ -135,6 +137,7 @@ def s1(frames, vertical, spec):
         sh.keyframe_insert("hide_render", frame=fpop + 5)
     # the leftover wad sits on his lips, then he gasps and it's sucked in
     wad = organs.chewed_gum(lips + fwd * 0.004 + Vector((0, 0, 0.004)), r=0.011, color="#ff5fa8")
+    wad.name = "gum_wad"
     _stick_to_bone(wad, rig, "head")
     wl = wad.location.copy()
     for f, sc_, inward in ((fpop - 1, 0.0, 0), (fpop, 1.0, 0), (fgasp, 1.0, 0), (fgasp + 5, 0.5, 0.03), (fgasp + 6, 0.0, 0.03)):
@@ -162,7 +165,7 @@ def s1(frames, vertical, spec):
     side = Vector((fwd.y, -fwd.x, 0)).normalized()
     eye = lambda dist, lift, sd: head + fwd * dist + side * sd + Vector((0, 0, lift))  # noqa: E731
     camera_path([(0, eye(0.8, 0.02, 0.25)), (0.4, eye(0.6, 0.0, 0.2)), (1, eye(0.95, -0.1, 0.35))],
-                [(0, mouth + fwd * 0.04), (0.4, mouth + fwd * 0.05), (0.55, mouth + Vector((0, 0, -0.04))),
+                [(0, mouth + fwd * 0.04), (0.3, mouth + fwd * 0.05 + Vector((0, 0, -0.035))), (0.4, mouth + fwd * 0.05), (0.55, mouth + Vector((0, 0, -0.04))),
                  (1, mouth + Vector((0, 0, -0.06)))],
                 frames, vertical, lens=50, fstop=2.0)
 
@@ -187,9 +190,16 @@ def s2(frames, vertical, spec):
     L.parent = gum
     chest = rig.matrix_world @ rig.pose.bones["spine03"].head
     head = rig.matrix_world @ rig.pose.bones["head"].head
+    # the camera's aim follows the gum (sampled from its own animation) so it never leaves the frame
+    sc = bpy.context.scene
+    aim_keys = []
+    for i in range(7):
+        t = i / 6
+        sc.frame_set(max(1, round(1 + (frames - 1) * t)))
+        aim_keys.append((t, gum.matrix_world.translation * 0.75 + chest * 0.25 + Vector((0, 0, 0.03))))
+    sc.frame_set(1)
     camera_path([(0, head + Vector((0.35, -0.9, 0.05))), (1, chest + Vector((0.3, -1.05, -0.15)))],
-                [(0, head + Vector((0, 0, -0.12))), (1, g["stomach_center"] + Vector((0, 0, 0.02)))],
-                frames, vertical, lens=35, fstop=None)
+                aim_keys, frames, vertical, lens=35, fstop=None)
 
 
 def _cave(color="#c2566a", r=3.0, seed=3):
@@ -243,7 +253,7 @@ def s3(frames, vertical, spec):
     gum = organs.chewed_gum(r=0.22, color="#ff3f9e")
     for i, f in enumerate(range(1, frames + 1, 10)):
         gum.location = (0.0, 0.0, -0.78 + (0.06 if i % 2 else 0.0))
-        gum.rotation_euler = (0.1 * i, 0.15 * i, 0.05 * i)
+        gum.rotation_euler = (0.04 * math.sin(i), 0.05 * math.cos(i), 0.12 * i)
         gum.keyframe_insert("location", frame=f)
         gum.keyframe_insert("rotation_euler", frame=f)
     rnd = random.Random(2)
@@ -327,7 +337,7 @@ def s4(frames, vertical, spec):
         o.data.materials.append(food_m)
         food.append((o, rnd.uniform(-0.045, -0.012), rnd.uniform(-0.4, 0.4), rnd.uniform(0, 6)))
 
-    def at(u, side=0.0, down=0.45):
+    def at(u, side=0.0, down=0.38):
         p, t, s, up = organs._frame(_gut_path, u)
         return p + s * side - up * down
 
@@ -359,9 +369,9 @@ def s4(frames, vertical, spec):
     ck, tk = [], []
     for i in range(9):
         tt = i / 8
-        ug = u0 + (u1 - u0) * (0.15 * tt + 0.85 * _surge(tt))
-        ck.append((tt, at(ug + 0.07, 0.1, -0.12)))
-        tk.append((tt, at(ug - 0.004, 0, 0.42)))
+        ug = u0 + (u1 - u0) * _surge(tt)
+        ck.append((tt, at(ug + 0.07, 0.1, -0.2)))
+        tk.append((tt, at(ug - 0.004, 0, 0.36)))
     cam, _ = camera_path(ck, tk, frames, vertical, lens=20, fstop=3.5, focus=gum)
     bpy.ops.object.light_add(type="POINT")
     L = bpy.context.object
@@ -396,3 +406,15 @@ def s5(frames, vertical, spec):
     camera_path([(0, (0.7, -1.3, 1.55)), (1, (1.4, -3.0, 1.4))],
                 [(0, head + Vector((0, 0, -0.15))), (1, head + Vector((-0.2, 0.2, -0.55)))],
                 frames, vertical, lens=32, fstop=2.2)
+
+
+# What the frame-logic checker (studio/inspect.py) must see in each shot.
+# (rule, object name prefix, from, to [fraction of the shot], parameter)
+CHECKS = {
+    "s1": [("visible", "man", 0.0, 1.0, 0.05), ("visible", "bubble", 0.2, 0.34, 0.01), ("visible", "gum_wad", 0.36, 0.41, 0.0003),
+           ("moves", "bubble", 0.16, 0.34, 0.01), ("moves", "bulge", 0.5, 0.8, 0.02)],
+    "s2": [("visible", "gum", 0.15, 0.85, 0.0003), ("moves", "gum", 0.12, 0.85, 0.2), ("visible", "stomach", 0.6, 1.0, 0.002)],
+    "s3": [("visible", "gum", 0.0, 1.0, 0.01), ("moves", "Icosphere", 0.0, 1.0, 0.03)],
+    "s4": [("visible", "gum", 0.0, 1.0, 0.004), ("moves", "gum", 0.0, 1.0, 1.0)],
+    "s5": [("visible", "man", 0.0, 1.0, 0.05)],
+}

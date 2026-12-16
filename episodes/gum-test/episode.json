@@ -1,16 +1,17 @@
 {
  "id": "gum-test",
  "title": "What Happens If You Swallow Gum?",
- "voice": "am_michael",
+ "voice": "am_fenrir*0.5+am_puck*0.5",
  "lang": "en-us",
- "speed": 1.0,
+ "speed": 0.95,
  "quality": "final",
  "min_long_seconds": 15,
  "music": {
-  "bpm": 100,
-  "key": "E",
-  "mood": "mystery",
-  "seed": 7
+  "bpm": 104,
+  "key": "C",
+  "mood": "playful",
+  "seed": 3,
+  "volume": 0.22
  },
  "upload": {
   "title": "What Happens If You Swallow Gum?",
@@ -31,44 +32,82 @@
    },
    "beats": [
     {
-     "say": "You're chewing gum, and suddenly... you swallow it.",
+     "say": "You're blowing a bubble, when it suddenly pops. And you swallow the whole thing!",
      "emph": [
+      "pops.",
       "swallow"
      ],
      "scene": {
       "type": "shot",
       "shot": "gum.s1"
      },
-     "min_dur": 4.2
+     "min_dur": 5.4,
+     "sfx": [
+      [
+       0.02,
+       "chew"
+      ],
+      [
+       0.35,
+       "pop"
+      ],
+      [
+       0.42,
+       "gasp"
+      ],
+      [
+       0.52,
+       "gulp"
+      ]
+     ]
     },
     {
-     "say": "So is it stuck inside you for seven years?",
+     "say": "The gum slides down your esophagus, and drops right into your stomach.",
      "emph": [
-      "seven",
-      "years?"
+      "esophagus,",
+      "stomach."
      ],
      "scene": {
       "type": "shot",
       "shot": "gum.s2",
       "label": "Esophagus"
      },
-     "min_dur": 3.6
+     "min_dur": 4.0,
+     "sfx": [
+      [
+       0.86,
+       "plop"
+      ]
+     ]
     },
     {
-     "say": "Your stomach acid can't actually break gum down.",
+     "say": "Stomach acid melts your food away, but gum is built to survive it.",
      "emph": [
-      "can't"
+      "melts",
+      "survive"
      ],
      "scene": {
       "type": "shot",
       "shot": "gum.s3",
       "label": "Stomach acid"
      },
-     "min_dur": 3.6
+     "min_dur": 4.2,
+     "sfx": [
+      [
+       0.05,
+       "bubbles"
+      ],
+      [
+       0.5,
+       "bubbles"
+      ]
+     ]
     },
     {
-     "say": "But it doesn't have to. Your gut muscles just squeeze it along with everything else,",
+     "say": "So does it stay there for seven years? Nope. Your intestines squeeze it along, wave after wave.",
      "emph": [
+      "seven",
+      "Nope.",
       "squeeze"
      ],
      "scene": {
@@ -76,20 +115,46 @@
       "shot": "gum.s4",
       "label": "Intestines"
      },
-     "min_dur": 5.3
+     "min_dur": 5.0,
+     "sfx": [
+      [
+       0.0,
+       "squish"
+      ],
+      [
+       0.333,
+       "squish"
+      ],
+      [
+       0.666,
+       "squish"
+      ]
+     ]
     },
     {
-     "say": "and in a few days, it's gone.",
+     "say": "And a couple of days later, it comes out the other end.",
      "emph": [
-      "gone."
+      "other",
+      "end."
      ],
      "scene": {
       "type": "shot",
       "shot": "gum.s5"
      },
-     "min_dur": 3.0
+     "min_dur": 3.0,
+     "sfx": [
+      [
+       0.55,
+       "flush"
+      ]
+     ],
+     "speed": 0.82
     }
    ]
   }
- ]
+ ],
+ "pauses": {
+  "sentence": 0.2,
+  "clause": 0.07
+ }
 }
