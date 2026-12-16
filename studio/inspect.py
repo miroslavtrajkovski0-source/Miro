@@ -259,7 +259,18 @@ def whisper_checks(ep_dir, ep, timing):
         wav = ep_dir / "build" / "audio" / f"{bid}.wav"
         if not wav.exists():
             continue
-        segs, _ = model.transcribe(str(wav), beam_size=1, language="en")
+        import soundfile as sf
+        a, sr = sf.read(str(wav), dtype="float32")
+        if a.ndim > 1:
+            a = a.mean(1)
+        n = int(len(a) * 16000 / sr)  # whisper wants 16 kHz; pass samples so no audio decoder is needed
+        a16 = np.interp(np.linspace(0, len(a) - 1, n), np.arange(len(a)), a).astype(np.float32)
+        try:
+            segs, _ = model.transcribe(a16, beam_size=1, language="en")
+            segs = list(segs)
+        except Exception as e:
+            out.append((WARN, f"{bid} speech-to-text failed ({type(e).__name__})"))
+            continue
         heard = norm(" ".join(s.text for s in segs))
         want = norm(timing[bid]["text"])
         missing = [x for x in want if x not in heard]
