@@ -39,7 +39,9 @@ jobs:
       - run: pip install -r requirements-voice.txt
       - name: Chatterbox (only if the episode asks for it)
         run: |
-          if grep -q '"chatterbox"' "$EP/episode.json"; then
+          engine=$(python -c "import json,sys; from studio import tts; v=tts.resolve_voice(json.load(open(sys.argv[1])).get('voice', tts.DEFAULT_VOICE)); print(v.get('engine','kokoro') if isinstance(v, dict) else 'kokoro')" "$EP/episode.json")
+          echo "voice engine: $engine"
+          if [ "$engine" = chatterbox ]; then
             pip install torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
             pip install -r requirements-chatterbox.txt
           fi
