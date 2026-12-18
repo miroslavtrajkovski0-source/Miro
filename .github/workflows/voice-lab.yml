@@ -25,6 +25,7 @@ jobs:
         with: { python-version: "3.13" }
       - name: Install (CPU torch + Chatterbox + Kokoro)
         run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
           pip install torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
           pip install -r requirements-chatterbox.txt -r requirements-voice.txt
       - uses: actions/cache@v4
