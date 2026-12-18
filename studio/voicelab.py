@@ -88,7 +88,12 @@ def main(argv=None):
     sr_all, row, notes = 24000, [], ["# Voice lab", "", f"Lines: _{a.text}_", ""]
     tick = (0.25 * np.sin(2 * np.pi * 1200 * np.arange(int(0.06 * sr_all)) / sr_all)).astype(np.float32)
     for i, p in enumerate(presets, 1):
-        audio, sr = voice_one(p, a.text, a.models)
+        try:
+            audio, sr = voice_one(p, a.text, a.models)
+        except Exception as e:  # one broken preset must not lose the others
+            notes.append(f"{i}. **{p['name']}**: FAILED ({type(e).__name__}: {e})")
+            print(f"[voicelab] {i:02d} {p['name']} FAILED: {e!r}", flush=True)
+            continue
         audio = loud(audio)
         if sr != sr_all:
             import librosa

@@ -75,7 +75,11 @@ class Chatterbox:
         self.sr = self.model.sr
         ref = cfg.get("ref")
         if ref:
-            self.model.prepare_conditionals(str(ref), exaggeration=cfg.get("exaggeration", 0.5))
+            ex = cfg.get("exaggeration", 0.5)
+            try:  # Turbo's loudness normalisation hands float64 to the tokenizer on CPU
+                self.model.prepare_conditionals(str(ref), exaggeration=ex, norm_loudness=False)
+            except TypeError:
+                self.model.prepare_conditionals(str(ref), exaggeration=ex)
 
     def create(self, text, voice=None, speed=1.0, lang=None, clause_pause=None):
         c = self.cfg
