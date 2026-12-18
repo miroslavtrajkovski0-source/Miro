@@ -192,67 +192,99 @@ def room(frames, vertical, spec):
     if act in ("swallow", "yawn_bug"):
         f_in, g0, g1 = int(F * .42), int(F * .5), int(F * .82)
         if act == "swallow":
-            # tosses it up like a snack, head back, mouth open... and it goes straight down
-            it = make_item(item_kind, r=0.015 if item_kind != "bone" else 0.025, name="item")
-            start = mouth + fwd * 0.3 + side * 0.12 + Vector((0, 0, -0.45))
-            arc = anim.parabola(start, mouth + fwd * 0.01, 0.18, n=14)  # a real throw: gravity, not a zig-zag
-            it.location = start
-            it.keyframe_insert("location", frame=1)
-            organs.along(it, arc, int(F * .1), f_in, ease=False)
-            it.rotation_euler = (0, 0, 0)
-            it.keyframe_insert("rotation_euler", frame=int(F * .1))
-            it.rotation_euler = (math.radians(720), math.radians(180), 0)
-            it.keyframe_insert("rotation_euler", frame=f_in)
-            s0 = it.scale.copy()
-            for f, sc_ in ((f_in - 2, 1.0), (f_in, 0.0)):
-                it.scale = s0 * sc_
-                it.keyframe_insert("scale", frame=f)
-            # right hand flicks it up from chest height
+            # Tosses it up like a snack, head back, mouth wide... it drops IN past the lips, the mouth
+            # snaps shut on it, eyes go wide, then a visible gulp. The item is never scaled away:
+            # it goes inside the head and the closed lips hide it (no "teleport").
+            f_fl, f_lip = int(F * .10), int(F * .36)
+            f_in, f_cl = f_lip + 3, f_lip + 6
+            # 1) body poses first (the mouth moves when the head tilts back, so aim at the POSED mouth)
             aim(rig, "upperarm01.R", (-0.25, -0.6, -0.55))
             bpy.context.view_layer.update()
             aim(rig, "lowerarm01.R", (-0.05, -0.9, 0.25))
-            key_pose(rig, int(F * .08), nb)
-            aim(rig, "lowerarm01.R", (-0.05, -0.55, 0.75))
-            turn(rig, "head", "X", -14)
-            key_pose(rig, int(F * .16), nb)
+            key_pose(rig, 1, nb)  # already holding it up at chest height on the first frame
+            key_pose(rig, int(F * .06), nb)
+            aim(rig, "lowerarm01.R", (-0.05, -0.55, 0.75))  # flick
+            turn(rig, "head", "X", -8)
+            key_pose(rig, f_fl + 3, nb)
             relaxed(rig)
-            turn(rig, "head", "X", -18)
-            key_pose(rig, f_in, nb)
-            G._jaw(rig, [(1, 0), (int(F * .18), 0), (int(F * .24), 12), (f_in, 12), (f_in + 3, 0), (F, 0)])
-            turn(rig, "head", "X", 10)
-            key_pose(rig, g0, nb)
+            turn(rig, "neck01", "X", -8)
+            turn(rig, "head", "X", -16)
+            key_pose(rig, f_lip, nb)
+            relaxed(rig)
+            turn(rig, "head", "X", -4)  # small forward recoil as it catches
+            key_pose(rig, f_cl + 2, nb)
+            G._jaw(rig, [(1, 0), (int(F * .2), 0), (int(F * .3), 20), (f_in, 21), (f_cl, 0), (F, 0)])
+            sc0 = bpy.context.scene
+            sc0.frame_set(f_lip)
+            lip, fwd_l = G._mouth(rig), G._head_fwd(rig)
+            sc0.frame_set(f_in)
+            inner = G._mouth(rig) - G._head_fwd(rig) * 0.045 + Vector((0, 0, -0.012))
+            sc0.frame_set(1)
+            # 2) the item: rests on the palm, then a real throw that lands on the tongue
+            it = make_item(item_kind, r=0.015 if item_kind != "bone" else 0.025, name="item")
+            for f in list(range(1, f_fl, 2)) + [f_fl]:  # sits on the fingers until the flick
+                sc0.frame_set(f)
+                hand = _W(rig, "finger2-1.R") + Vector((0, 0, 0.025))
+                it.location = hand
+                it.keyframe_insert("location", frame=f)
+            sc0.frame_set(1)
+            anim.key_path(it, anim.parabola(hand, lip + fwd_l * 0.012, 0.2, n=12), f_fl, f_lip)
+            it.location = inner
+            it.keyframe_insert("location", frame=f_in)
+            it.keyframe_insert("location", frame=f_cl + 4)
+            it.rotation_euler = (0, 0, 0)
+            it.keyframe_insert("rotation_euler", frame=f_fl)
+            it.rotation_euler = (math.radians(540), math.radians(160), 0)
+            it.keyframe_insert("rotation_euler", frame=f_lip)
+            it.hide_render = False
+            it.keyframe_insert("hide_render", frame=f_cl + 3)
+            it.hide_render = True  # only after the lips have closed over it
+            it.keyframe_insert("hide_render", frame=f_cl + 4)
             bpy.ops.object.light_add(type="POINT")
             gl = bpy.context.object
             gl.data.energy, gl.data.shadow_soft_size = 1.5, 0.05
             gl.parent = it
             gl.location = (0.03, -0.05, 0.03)
-            gl.data.keyframe_insert("energy", frame=f_in - 3)
-            gl.data.energy = 0.0  # off once it's in the mouth, or it lights the chin orange
-            gl.data.keyframe_insert("energy", frame=f_in)
+            gl.data.keyframe_insert("energy", frame=f_lip - 10)
+            gl.data.energy = 0.0  # fades out near the face, or it lights the chin orange
+            gl.data.keyframe_insert("energy", frame=f_lip - 4)
+            anim.face_track(rig, body, [(1, "neutral"), (f_lip - 4, "neutral"), (f_cl + 2, "surprise"),
+                                        (g0 - 2, "surprise"), (g0 + 6, "gulp"), (g1, "gulp"), (F, "worry")])
             look = [(0, it), (0.35, None)]
+            f_in = f_cl
         else:  # a fly buzzes around and goes into a yawning mouth
             it = make_item("bug", r=0.012)
             rnd = random.Random(3)
             pts = [mouth + fwd * 0.7 + side * 0.4 + Vector((0, 0, 0.25))]
             for k in range(5):
                 pts.append(mouth + fwd * (0.55 - 0.1 * k) + side * rnd.uniform(-0.3, 0.3) + Vector((0, 0, rnd.uniform(-0.1, 0.2))))
-            pts += [mouth + fwd * 0.08, mouth - fwd * 0.02]
+            pts += [mouth + fwd * 0.08, mouth - fwd * 0.03 + Vector((0, 0, -0.01))]
             organs.along(it, pts, 1, f_in, ease=False)
-            for f, sc_ in ((f_in - 2, 1.0), (f_in, 0.0)):
-                it.scale = (sc_, sc_, sc_)
-                it.keyframe_insert("scale", frame=f)
-            G._jaw(rig, [(1, 0), (int(F * .2), 0), (int(F * .26), 13), (f_in, 13), (f_in + 3, 0), (F, 0)])
+            it.keyframe_insert("hide_render", frame=f_in + 3)
+            it.hide_render = True  # hidden only once the mouth has shut on it
+            it.keyframe_insert("hide_render", frame=f_in + 4)
+            G._jaw(rig, [(1, 0), (int(F * .2), 0), (int(F * .26), 16), (f_in, 16), (f_in + 3, 0), (F, 0)])
+            anim.face_track(rig, body, [(1, "neutral"), (f_in, "neutral"), (f_in + 4, "surprise"),
+                                        (g0 - 2, "surprise"), (g0 + 6, "gulp"), (g1, "gulp"), (F, "worry")])
             turn(rig, "head", "X", -10)
             key_pose(rig, int(F * .26), nb)
             relaxed(rig)
             key_pose(rig, g0, nb)
             look = [(0, None)]
-        # gulp: hand to chest, eyes up
-        turn(rig, "head", "X", -10)
+        # gulp: chin dips and pushes (the effort of swallowing), hand to the chest, then the head comes up
+        relaxed(rig)
+        turn(rig, "head", "X", 4)
+        key_pose(rig, g0, nb)
         aim(rig, "upperarm01.R", (-0.25, -0.75, -0.35))
         nk, wr = _W(rig, "neck02"), _W(rig, "lowerarm01.R")
         aim(rig, "lowerarm01.R", (nk - wr) + Vector((0, -0.06, -0.13)))
-        key_pose(rig, g0 + 8, nb)
+        turn(rig, "neck01", "X", 6)
+        turn(rig, "head", "X", 8)
+        key_pose(rig, (g0 + g1) // 2, nb)
+        turn(rig, "head", "X", -14)
+        turn(rig, "neck01", "X", -6)
+        key_pose(rig, g1, nb)
+        turn(rig, "head", "X", -3)
         key_pose(rig, F, nb)
         G._throat_bulge(rig, body, g0, g1)
         cams = [(0, head + fwd * 0.75 + side * 0.25 + Vector((0, 0, -0.05))), (0.45, head + fwd * 0.62 + side * 0.18),
@@ -295,6 +327,8 @@ def room(frames, vertical, spec):
         turn(rig, "head", "Y", 4)
         key_pose(rig, F, nb)
         G._jaw(rig, [(1, 0), (F, 0)])
+        mood = {"relief": "relief", "pain": "pain", "worry": "worry", "phone": "worry"}.get(act, "neutral")
+        anim.face_track(rig, body, [(1, "neutral"), (int(F * .12), "neutral"), (int(F * .3), mood), (F, mood)])
         wide = act in ("relief",)
         camera_path([(0, head + fwd * 1.1 + side * 0.3 + Vector((0, 0, -0.05))),
                      (1, head + fwd * (2.6 if wide else 1.5) + side * 0.5 + Vector((0, 0, -0.15)))],

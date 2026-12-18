@@ -286,6 +286,11 @@ def _brow_shader(m, skin, hair, cx, eye_z):
     x = op("ABSOLUTE", op("SUBTRACT", sep.outputs["X"], cx))
     u = op("DIVIDE", op("SUBTRACT", x, 0.014), 0.048, clamp=True)            # 0 inner end, 1 tail
     centre = op("ADD", op("MULTIPLY", op("SINE", op("MULTIPLY", u, 2.6)), 0.0065), eye_z + 0.02)
+    # expressions move the brows: object properties brow_up (whole brow) and brow_in (inner ends)
+    up, inner = N("ShaderNodeAttribute"), N("ShaderNodeAttribute")
+    up.attribute_type = inner.attribute_type = "OBJECT"
+    up.attribute_name, inner.attribute_name = "brow_up", "brow_in"
+    centre = op("ADD", centre, op("ADD", up.outputs["Fac"], op("MULTIPLY", inner.outputs["Fac"], op("SUBTRACT", 1.0, u))))
     half = op("ADD", op("MULTIPLY", u, -0.0036), 0.0068)                      # thicker near the nose
     d = op("DIVIDE", op("ABSOLUTE", op("SUBTRACT", sep.outputs["Z"], centre)), half)
     body_m = op("SUBTRACT", 1.0, smooth(d, 0.55, 1.05))

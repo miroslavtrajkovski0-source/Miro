@@ -123,7 +123,8 @@ BLINK_DEG = 35.0  # upper lid (orbicularis03) local-X rotation that fully closes
 
 def _blinks(rig, frames, rnd):
     bones = [b for b in ("orbicularis03.L", "orbicularis03.R") if b in rig.pose.bones]
-    if not bones:
+    if not bones or rig.get("has_face_track"):
+        _blink_additive(rig, frames, rnd, bones)
         return
     t = rnd.randint(8, 30)
     times = []
@@ -142,9 +143,74 @@ def _blinks(rig, frames, rnd):
                 pb.keyframe_insert("rotation_quaternion", frame=f)
 
 
+def _blink_additive(rig, frames, rnd, bones):
+    """Blink on top of keyed expressions: an additive pulse modifier on the lid's X curve."""
+    t = rnd.randint(8, 30)
+    for b in bones:
+        fc = _bone_curves(rig, b).get(1)
+        if not fc:
+            continue
+        tt = t
+        while tt < frames - 6:
+            m = fc.modifiers.new("FNGENERATOR")
+            m.function_type = "SIN"
+            m.amplitude = 0.3  # ~ +35 deg on the quaternion x part at the peak
+            m.phase_multiplier = math.pi / 6
+            m.phase_offset = -tt * math.pi / 6
+            m.use_additive = True
+            m.use_restricted_range = True
+            m.frame_start, m.frame_end = tt, tt + 6
+            tt += rnd.randint(55, 100)
+
+
 def _axis_quat(deg, axis=(1, 0, 0)):
     h = math.radians(deg) / 2
     return (math.cos(h), axis[0] * math.sin(h), axis[1] * math.sin(h), axis[2] * math.sin(h))
+
+
+# ---------------------------------------------------------------- facial expressions
+# Tested on renders: orbicularis03 local X +35 closes the lid, negative opens wide; oris04 local X
+# parts/tenses the lips (grimace); jaw opens the mouth; brows are shader-driven (body["brow_up"],
+# body["brow_in"], metres). Mouth-corner bones carry almost no weight in this rig: no smiles.
+EXPRESSIONS = {
+    #            lids   lips  jaw  brow_up  brow_in
+    "neutral":  (0.0,   0.0,  0.0,  0.0,    0.0),
+    "surprise": (-16.0, 0.0,  9.0,  0.0045, 0.0),
+    "worry":    (4.0,   14.0, 2.0,  0.0,    0.0045),
+    "pain":     (20.0,  26.0, 3.0, -0.0015, 0.004),
+    "relief":   (7.0,   0.0,  3.0,  0.0018, 0.0),
+    "gulp":     (10.0,  8.0,  0.0,  0.0,    0.002),
+}
+
+
+def _face_bone(rig, name, deg, frame):
+    if name not in rig.pose.bones:
+        return
+    pb = rig.pose.bones[name]
+    pb.rotation_mode = "QUATERNION"
+    pb.rotation_quaternion = _axis_quat(deg)
+    pb.keyframe_insert("rotation_quaternion", frame=frame)
+
+
+def expression(rig, body, frame, kind, jaw=True):
+    """Key a facial expression at `frame` (keys before/after shape the transition)."""
+    lids, lips, jdeg, bup, bin_ = EXPRESSIONS[kind]
+    rig["has_face_track"] = True
+    for s in ("L", "R"):
+        _face_bone(rig, f"orbicularis03.{s}", lids, frame)
+        _face_bone(rig, f"oris04.{s}", lips, frame)
+    if jaw and "jaw" in rig.pose.bones:
+        _face_bone(rig, "jaw", jdeg, frame)
+    if body is not None:
+        body["brow_up"], body["brow_in"] = bup, bin_
+        body.keyframe_insert('["brow_up"]', frame=frame)
+        body.keyframe_insert('["brow_in"]', frame=frame)
+
+
+def face_track(rig, body, keys, jaw=False):
+    """keys: [(frame, kind), ...] - holds and blends between expressions."""
+    for f, kind in keys:
+        expression(rig, body, f, kind, jaw=jaw)
 
 
 # ---------------------------------------------------------------- physics for props

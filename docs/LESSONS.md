@@ -64,3 +64,13 @@ Each entry: what went wrong -> the rule that prevents it. Newest at the bottom o
   it from the script without porting the edits.
 - A push failed (RPC disconnect) and a render was dispatched on the OLD commit -> before every
   dispatch, check that remote main's sha equals the local HEAD (gh api repos/.../commits/main).
+- Swallow looked like teleportation: the item flew to the REST-pose mouth while the head was
+  tilted back, then was scaled to 0 in 2 frames -> pose the body first, aim the throw at the POSED
+  mouth (frame_set + G._mouth), let the item drop past the lips into the mouth, close the jaw on it,
+  hide it only after the lips shut (hide_render key), never scale things away.
+- A light parented to a flying item lit the face orange when it got close -> fade it out ~10 frames
+  before it reaches the face.
+- The first frame showed hips because the hand only came up later -> the starting pose must already
+  be "ready" on frame 1 (the camera aims at the item from frame 1).
+- Mouth-corner bones (oris03/06/07) barely move this rig's skin: no smiles. Expressions use lids,
+  oris04 (lip tension), jaw and shader brows (studio/anim.py EXPRESSIONS).
