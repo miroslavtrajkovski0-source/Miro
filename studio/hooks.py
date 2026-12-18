@@ -15,6 +15,17 @@ What the scores reward comes from what is known to work for short explainers (no
            at most one hype word, plain words (easy to read in a second);
   thumbs - readable at phone size (big 2-4 word text), strong contrast and colour, one clear subject, little clutter.
 Each candidate gets the reasons for its score so a person can overrule the bot.
+
+Hook formulas come from two places:
+  * HOUSE formulas, the five tactics the channel owner knows work (2026-12-18):
+    "I'm begging you to stop X", "Why is nobody talking about X", "Did you know <obscure fact>",
+    "This is how you <get a bad outcome>", "Here's the thing about X". They get a bonus.
+  * Patterns from the 21-formula hook bank of Jakeschincariol/youtube-agent-skill (MIT): statistic,
+    mistake, contrarian flip, warning, clock, impossible, direct address, list. Re-written here as
+    templates for "what happens if" explainers, with their "fails when" rules turned into checks.
+Optional topic keys these need: habit ("swallowing your gum"), fact ("your stomach makes new
+lining every few days"), bad_outcome ("burn a hole in your throat"), stat ("1 in 3 kids"),
+mistake ("pulling a fish bone out with your fingers"), impossible ("a magnet can rip through your gut").
 """
 import argparse
 import json
@@ -41,7 +52,22 @@ HOOK_FORMULAS = [
     ("body", "Your body does something weird when you {verb} {a_object}.", {"emph": "weird", "speed": 1.0}),
     ("clock", "You have about {clock} after you {verb} {a_object}.", {"emph": "{clock}", "speed": 0.96}),
     ("stuck", "What if {a_object} gets stuck inside you?", {"emph": "stuck", "speed": 1.0}),
+    # house tactics (owner's proven five)
+    ("begging", "I'm begging you, stop {habit}.", {"emph": "begging", "speed": 0.92, "pause_after": "you,"}),
+    ("nobody", "Why is nobody talking about what {a_object} does inside you?", {"emph": "nobody", "speed": 1.0}),
+    ("did_you_know", "Did you know {fact}?", {"emph": "know", "speed": 1.0, "rise": True}),
+    ("bad_outcome", "This is how you {bad_outcome}.", {"emph": "how", "speed": 0.95}),
+    ("bad_outcome_auto", "This is how {a_object} ends up stuck inside you.", {"emph": "stuck", "speed": 0.95}),
+    ("heres_thing", "Here's the thing about {verb_ing} {a_object}.", {"emph": "thing", "speed": 0.97, "pause_after": "thing"}),
+    # hook-bank patterns (MIT, youtube-agent-skill), adapted
+    ("statistic", "{stat}. And most people have no idea.", {"emph": "{stat}", "speed": 0.95}),
+    ("mistake", "You're probably {mistake}, and it's a mistake.", {"emph": "mistake", "speed": 0.98}),
+    ("contrarian", "Everyone says {myth}. That's wrong.", {"emph": "wrong", "speed": 0.96}),
+    ("impossible", "{impossible}. Sounds fake, right?", {"emph": "fake", "speed": 1.0}),
+    ("direct", "If you've ever {verb_past} {a_object}, watch this.", {"emph": "watch", "speed": 1.0}),
 ]
+HOUSE = {"begging", "nobody", "did_you_know", "bad_outcome", "bad_outcome_auto", "heres_thing"}
+NEEDS_STAKES = {"begging", "bad_outcome", "bad_outcome_auto", "mistake", "impossible"}  # "warning" rule: reserve for real risk
 
 
 def _fill(t, topic):
@@ -49,18 +75,27 @@ def _fill(t, topic):
     a_obj = topic.get("a_object") or (("an " if obj[:1] in "aeiou" else "a ") + obj if not topic.get("mass") else obj)
     vals = {"object": obj, "a_object": a_obj, "verb": topic.get("verb", "swallow"),
             "verb_past": topic.get("verb_past", "swallowed"), "myth": topic.get("myth", ""),
-            "clock": topic.get("clock", "")}
-    if "{myth}" in t and not vals["myth"] or "{clock}" in t and not vals["clock"]:
-        return None
+            "clock": topic.get("clock", ""), "verb_ing": topic.get("verb_ing") or _ing(topic.get("verb", "swallow"))}
+    for key in ("habit", "fact", "bad_outcome", "stat", "mistake", "impossible"):
+        vals[key] = topic.get(key, "")
+    for key, v in vals.items():
+        if "{" + key + "}" in t and not v:
+            return None  # formula needs a fact we don't have: never invent one
     s = t.format(**vals)
     if topic.get("plural"):
-        s = s.replace(" gets ", " get ").replace(" does ", " do ")
+        s = s.replace(" gets ", " get ").replace(" does ", " do ").replace(" ends up ", " end up ")
     return s[0].upper() + s[1:]
 
 
-def score_hook(line, topic, first_shot_action=None):
+def _ing(v):
+    if v.endswith("e") and not v.endswith("ee"):
+        return v[:-1] + "ing"
+    return v + "ing"
+
+
+def score_hook(line, topic, first_shot_action=None, formula=None):
     words = re.findall(r"[\w']+", line.lower())
-    why, sc = [], 50.0
+    why, sc = [], 40.0
     n = len(words)
     if n <= 9:
         sc += 15
@@ -71,7 +106,7 @@ def score_hook(line, topic, first_shot_action=None):
     else:
         sc -= 3 * (n - 12)
         why.append(f"too long ({n} words) - viewers swipe in ~2 s")
-    if YOU & set(words[:3]) or words[0] in ("this", "watch", "never", "what"):
+    if YOU & set(words[:3]) or words[0] in ("this", "watch", "never", "what", "why", "did", "here's", "i'm", "everyone", "if"):
         sc += 10
         why.append("opens straight on the viewer/the action")
     obj = topic["object"].lower().split()[-1]
@@ -82,7 +117,14 @@ def score_hook(line, topic, first_shot_action=None):
     elif pos is None:
         sc -= 10
         why.append("never names the object")
-    if line.rstrip().endswith("?") or "what happens" in line.lower() or "here's why" in line.lower() or "next" in words[-2:]:
+    if formula in HOUSE:
+        sc += 8
+        why.append("house tactic (proven on this channel's niche)")
+    if formula in NEEDS_STAKES and topic.get("stakes", "low") == "low":
+        sc -= 12
+        why.append("warning-style hook on a harmless topic: only if it's played as a joke")
+    if line.rstrip().endswith("?") or "what happens" in line.lower() or "here's why" in line.lower() or "next" in words[-2:] \
+            or "the thing about" in line.lower() or "nobody" in words or "watch this" in line.lower():
         sc += 8
         why.append("opens a question it doesn't answer yet")
     st = STAKES & set(words)
@@ -92,6 +134,17 @@ def score_hook(line, topic, first_shot_action=None):
     elif st:
         sc -= 20
         why.append("scary words for a harmless topic (misleading - viewers feel tricked and leave)")
+    nums = re.findall(r"\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|hours?|minutes?|days?|years?)\b", line.lower())
+    if nums:
+        sc += 6
+        why.append("specific number/time (" + " ".join(nums[:3]) + ")")
+    vivid = {"burn", "hole", "rip", "tear", "pinch", "melt", "dissolve", "grow", "stuck"} & set(words)
+    if vivid and topic.get("stakes", "low") != "low":
+        sc += 5
+        why.append("vivid picture: " + ", ".join(sorted(vivid)))
+    if " these " in f" {line.lower()} " and ("ever" in words or "thing about" in line.lower()):
+        sc -= 15
+        why.append("reads oddly with a list topic")
     fl = FILLER & set(words)
     if fl:
         sc -= 15
@@ -113,7 +166,7 @@ def hook_candidates(topic, first_shot_action=None, extra=()):
         if not line:
             continue
         d = {k: (_fill(v, topic) if isinstance(v, str) else v) for k, v in deliv.items()}
-        sc, why = score_hook(line, topic, first_shot_action)
+        sc, why = score_hook(line, topic, first_shot_action, fid)
         out.append({"formula": fid, "line": line, "score": sc, "why": why, "delivery": d})
     for line in extra:
         sc, why = score_hook(line, topic, first_shot_action)

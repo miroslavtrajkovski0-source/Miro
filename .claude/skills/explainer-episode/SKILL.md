@@ -55,7 +55,7 @@ The person liked this much more than abstract clay scenes: a person in a furnish
 Items: gum, seed, bug, coin, bone, magnet, battery (`make_item`). Add a `CHECKS` table (or a function of the spec) for every new shot so the logic checker knows what must be on screen.
 
 ## Before the render
-1. Hooks + titles: put a `topic` block on the episode and each chapter, run `python -m studio.hooks text episodes/<id>`, use the best-scoring hook as each chapter's first line (it is also the Short's first second) and the best title for `upload.title`.
+1. Hooks + titles: put a `topic` block on the episode and each chapter, run `python -m studio.hooks text episodes/<id>`, fill the optional fact keys (`habit`, `fact`, `bad_outcome`, `stat`, `mistake`, `impossible`) with TRUE facts only so the owner's 5 house tactics can be tried (I'm begging you to stop X / Why is nobody talking about X / Did you know X / This is how you <bad outcome> / Here's the thing about X), then use the best-scoring hook as each chapter's first line (it is also the Short's first second) and the best title for `upload.title`.
 2. Voice: house voice `"voice": "preset:cb_default_hype"` (Chatterbox, chosen by the user 2026-12-18; backup `preset:cb_default`). See voices/README.md. Chatterbox runs in CI only (HF is blocked in the sandbox). Never clone a real person's voice. Per-beat `speed` slows punchlines. Short sentences, second person, ~200 wpm.
 3. SFX per beat: `"sfx": [[0.35, "pop"], [0.52, "gulp"]]` (fraction of the beat or seconds) from `studio/sfx.py`: whoosh pop chew gasp gulp squish bubbles plop ding flush.
 4. Music: `"music": {"mood": "playful", "volume": 0.2}`.

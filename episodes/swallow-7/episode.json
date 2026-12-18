@@ -24,7 +24,8 @@
   "verb": "swallow",
   "verb_past": "swallowed",
   "stakes": "high",
-  "plural": true
+  "plural": true,
+  "fact": "some things you swallow are harmless, and one can burn through you"
  },
  "thumbnail_text": [
   "2 HOURS?!",
@@ -107,7 +108,9 @@
     "verb_past": "swallowed",
     "myth": "gum stays in your stomach for seven years",
     "stakes": "low",
-    "first_action": "swallow"
+    "first_action": "swallow",
+    "habit": "swallowing your gum",
+    "fact": "swallowed gum leaves your body in a few days, not seven years"
    },
    "beats": [
     {
@@ -319,7 +322,8 @@
     "verb_past": "swallowed",
     "myth": "a watermelon will grow in your stomach",
     "stakes": "low",
-    "first_action": "swallow"
+    "first_action": "swallow",
+    "fact": "a watermelon seed can't grow inside you"
    },
    "beats": [
     {
@@ -520,7 +524,8 @@
     "verb": "swallow",
     "verb_past": "swallowed",
     "stakes": "low",
-    "first_action": "swallow"
+    "first_action": "swallow",
+    "fact": "you've probably eaten bug parts in your food without knowing"
    },
    "beats": [
     {
@@ -712,7 +717,9 @@
     "verb": "swallow",
     "verb_past": "swallowed",
     "stakes": "medium",
-    "first_action": "swallow"
+    "first_action": "swallow",
+    "bad_outcome": "get a coin stuck in your throat",
+    "fact": "doctors can see a swallowed coin on an X-ray"
    },
    "beats": [
     {
@@ -906,7 +913,9 @@
     "verb": "swallow",
     "verb_past": "swallowed",
     "stakes": "medium",
-    "first_action": "swallow"
+    "first_action": "swallow",
+    "bad_outcome": "get a fish bone stuck in your throat",
+    "mistake": "trying to push a fish bone down with bread"
    },
    "beats": [
     {
@@ -1086,7 +1095,9 @@
     "verb": "swallow",
     "verb_past": "swallowed",
     "stakes": "high",
-    "first_action": "swallow"
+    "first_action": "swallow",
+    "bad_outcome": "tear holes in your gut with two tiny magnets",
+    "impossible": "Two tiny magnets can pinch a hole through your gut"
    },
    "beats": [
     {
@@ -1293,7 +1304,10 @@
     "verb_past": "swallowed",
     "stakes": "high",
     "clock": "two hours",
-    "first_action": "swallow"
+    "first_action": "swallow",
+    "habit": "leaving button batteries where kids can reach them",
+    "bad_outcome": "burn a hole in your throat in two hours",
+    "fact": "a button battery can burn through your throat in two hours"
    },
    "beats": [
     {

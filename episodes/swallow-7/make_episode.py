@@ -12,7 +12,7 @@ SW = [[0.02, "whoosh"], [0.4, "gulp"]]
 ch = []
 # 1 gum
 ch.append({"title": "1. Gum", "short": {"title": "What happens if you swallow gum?"},
- "topic": {"object": "gum", "mass": True, "a_object": "gum", "verb": "swallow", "verb_past": "swallowed", "myth": "gum stays in your stomach for seven years", "stakes": "low", "first_action": "swallow"},
+ "topic": {"habit": "swallowing your gum", "fact": "swallowed gum leaves your body in a few days, not seven years", "object": "gum", "mass": True, "a_object": "gum", "verb": "swallow", "verb_past": "swallowed", "myth": "gum stays in your stomach for seven years", "stakes": "low", "first_action": "swallow"},
  "beats": [
   B("This is what happens if you swallow gum.", "gum.s1", ["swallow", "gum."], sfx=[[0.02,"chew"],[0.35,"pop"],[0.42,"gasp"],[0.52,"gulp"]], min_dur=5.4),
   B("It slides down your esophagus, and drops right into your stomach.", "gum.s2", ["esophagus,", "stomach."], label="Esophagus", sfx=[[0.86,"plop"]], min_dur=4.0),
@@ -26,7 +26,7 @@ ch.append({"title": "1. Gum", "short": {"title": "What happens if you swallow gu
  ]})
 # 2 seed
 ch.append({"title": "2. Watermelon seed", "short": {"title": "What happens if you swallow a watermelon seed?"},
- "topic": {"object": "watermelon seed", "verb": "swallow", "verb_past": "swallowed", "myth": "a watermelon will grow in your stomach", "stakes": "low", "first_action": "swallow"},
+ "topic": {"fact": "a watermelon seed can't grow inside you", "object": "watermelon seed", "verb": "swallow", "verb_past": "swallowed", "myth": "a watermelon will grow in your stomach", "stakes": "low", "first_action": "swallow"},
  "beats": [
   B("Now, what if you swallow a watermelon seed?", "room", ["watermelon", "seed?"], item="seed", act="swallow", person="b", sfx=SW, min_dur=5.0),
   B("It slips down just like food, and lands in your stomach.", "xray", ["stomach."], item="seed", mode="travel", person="b", label="Esophagus", sfx=[[0.8,"plop"]], min_dur=4.2),
@@ -40,7 +40,7 @@ ch.append({"title": "2. Watermelon seed", "short": {"title": "What happens if yo
  ]})
 # 3 bug
 ch.append({"title": "3. A bug", "short": {"title": "What happens if you swallow a bug?"},
- "topic": {"object": "bug", "verb": "swallow", "verb_past": "swallowed", "stakes": "low", "first_action": "swallow"},
+ "topic": {"fact": "you've probably eaten bug parts in your food without knowing", "object": "bug", "verb": "swallow", "verb_past": "swallowed", "stakes": "low", "first_action": "swallow"},
  "beats": [
   B("Watch what happens when a bug flies into your mouth.", "room", ["fly"], act="yawn_bug", person="e", sfx=[[0.05,"whoosh"],[0.42,"gasp"],[0.55,"gulp"]], min_dur=5.4),
   B("It happens more than you'd think, like when you're biking with your mouth open.", "lineup", ["biking"], fx="none", min_dur=4.4),
@@ -54,7 +54,7 @@ ch.append({"title": "3. A bug", "short": {"title": "What happens if you swallow 
  ]})
 # 4 coin
 ch.append({"title": "4. A coin", "short": {"title": "What happens if you swallow a coin?"},
- "topic": {"object": "coin", "verb": "swallow", "verb_past": "swallowed", "stakes": "medium", "first_action": "swallow"},
+ "topic": {"bad_outcome": "get a coin stuck in your throat", "fact": "doctors can see a swallowed coin on an X-ray", "object": "coin", "verb": "swallow", "verb_past": "swallowed", "stakes": "medium", "first_action": "swallow"},
  "beats": [
   B("Now, a coin. What happens if you swallow one?", "room", ["coin."], item="coin", act="swallow", person="c", sfx=SW, min_dur=5.0),
   B("Kids swallow coins more than almost anything else.", "lineup", ["coins"], fx="none", min_dur=4.0),
@@ -68,7 +68,7 @@ ch.append({"title": "4. A coin", "short": {"title": "What happens if you swallow
  ]})
 # 5 fish bone
 ch.append({"title": "5. A fish bone", "short": {"title": "What happens if you swallow a fish bone?"},
- "topic": {"object": "fish bone", "verb": "swallow", "verb_past": "swallowed", "stakes": "medium", "first_action": "swallow"},
+ "topic": {"bad_outcome": "get a fish bone stuck in your throat", "mistake": "trying to push a fish bone down with bread", "object": "fish bone", "verb": "swallow", "verb_past": "swallowed", "stakes": "medium", "first_action": "swallow"},
  "beats": [
   B("What if you swallow a fish bone?", "room", ["fish", "bone?"], item="bone", act="swallow", person="d", sfx=SW, min_dur=5.0),
   B("Fish bones are thin and sharp, and that's exactly what makes them tricky.", "lineup", ["sharp,"], fx="none", min_dur=4.2),
@@ -82,7 +82,7 @@ ch.append({"title": "5. A fish bone", "short": {"title": "What happens if you sw
  ]})
 # 6 magnets
 ch.append({"title": "6. Two magnets", "short": {"title": "What happens if you swallow two magnets?"},
- "topic": {"object": "magnet", "verb": "swallow", "verb_past": "swallowed", "stakes": "high", "first_action": "swallow"},
+ "topic": {"bad_outcome": "tear holes in your gut with two tiny magnets", "impossible": "Two tiny magnets can pinch a hole through your gut", "object": "magnet", "verb": "swallow", "verb_past": "swallowed", "stakes": "high", "first_action": "swallow"},
  "beats": [
   B("Never swallow two magnets. Here's why.", "room", ["two", "magnets."], item="magnet", act="swallow", person="a", sfx=SW, min_dur=5.2),
   B("One magnet can pass like a coin. But two go down one after the other, and end up in different loops of your gut.", "xray", ["two", "loops"], item="magnet", mode="two", person="a", label="Intestines", sfx=[[0.25,"plop"],[0.55,"plop"]], min_dur=5.4),
@@ -96,7 +96,7 @@ ch.append({"title": "6. Two magnets", "short": {"title": "What happens if you sw
  ]})
 # 7 battery
 ch.append({"title": "7. A button battery", "short": {"title": "What happens if you swallow a button battery?"},
- "topic": {"object": "button battery", "verb": "swallow", "verb_past": "swallowed", "stakes": "high", "clock": "two hours", "first_action": "swallow"},
+ "topic": {"habit": "leaving button batteries where kids can reach them", "bad_outcome": "burn a hole in your throat in two hours", "fact": "a button battery can burn through your throat in two hours", "object": "button battery", "verb": "swallow", "verb_past": "swallowed", "stakes": "high", "clock": "two hours", "first_action": "swallow"},
  "beats": [
   B("Never swallow a button battery. Here's why.", "room", ["button", "battery."], item="battery", act="swallow", person="e", sfx=SW, min_dur=5.0),
   B("They're in remotes, watches, and toys, and they're shiny, so kids love them.", "lineup", ["shiny,"], fx="none", min_dur=4.2),
@@ -119,7 +119,7 @@ ep = {
  "voice": "preset:cb_default_hype", "pitch": 2.0, "speed": 0.93, "lang": "en-us",
  "pauses": {"sentence": 0.26, "clause": 0.07}, "quality": "final",
  "music": {"bpm": 104, "key": "C", "mood": "playful", "seed": 3, "volume": 0.2},
- "topic": {"object": "7 things", "mass": True, "a_object": "these 7 things", "verb": "swallow", "verb_past": "swallowed", "stakes": "high"},
+ "topic": {"fact": "some things you swallow are harmless, and one can burn through you", "object": "7 things", "mass": True, "a_object": "these 7 things", "verb": "swallow", "verb_past": "swallowed", "stakes": "high"},
  "thumbnail_text": ["2 HOURS?!", "DON'T SWALLOW"],
  "hook": hook,
  "upload": {"title": "What Happens If You Swallow These 7 Things?",
