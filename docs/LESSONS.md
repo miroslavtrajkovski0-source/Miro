@@ -62,3 +62,5 @@ Each entry: what went wrong -> the rule that prevents it. Newest at the bottom o
 - Hair particles inside the x-ray glass head looked spooky -> set_xray() hides particle systems.
 - swallow-7 episode.json is hand-edited after make_episode.py (new hooks/openers): don't regenerate
   it from the script without porting the edits.
+- A push failed (RPC disconnect) and a render was dispatched on the OLD commit -> before every
+  dispatch, check that remote main's sha equals the local HEAD (gh api repos/.../commits/main).
