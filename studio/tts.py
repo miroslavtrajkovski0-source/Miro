@@ -60,6 +60,21 @@ def _voiced_span(a, sr):
     return (on[0] / 100, (on[-1] + 1) / 100) if len(on) else (0.0, len(a) / sr)
 
 
+DEFAULT_VOICE = "preset:cb_default_hype"  # picked by the user 2026-12-18 (backup: preset:cb_default)
+
+
+def resolve_voice(voice):
+    """'preset:<name>' -> the matching entry of voices/presets.json (house voices)."""
+    if isinstance(voice, str) and voice.startswith("preset:"):
+        name = voice.split(":", 1)[1]
+        presets = json.loads((Path(__file__).resolve().parent.parent / "voices" / "presets.json").read_text())
+        p = next(x for x in presets if x["name"] == name)
+        if p["engine"] == "kokoro":
+            return p["voice"]
+        return {k: v for k, v in p.items() if k not in ("name", "label", "ref_from")}
+    return voice
+
+
 class Chatterbox:
     """Same create() shape as kokoro_onnx.Kokoro so speak() works with either engine."""
 
@@ -148,9 +163,12 @@ def main(argv=None):
     out.mkdir(parents=True, exist_ok=True)
     tim_path = out / "timing.json"
     timing = json.loads(tim_path.read_text()) if tim_path.exists() else {}
-    voice, lang, speed = ep.get("voice", "am_michael"), ep.get("lang", "en-us"), ep.get("speed", 1.08)
+    voice, lang, speed = ep.get("voice", DEFAULT_VOICE), ep.get("lang", "en-us"), ep.get("speed", 1.08)
+    voice = resolve_voice(voice)
     if isinstance(voice, dict) and voice.get("engine") == "chatterbox":
-        k, style, speed = Chatterbox(voice), None, ep.get("speed", 1.0)
+        k, style = Chatterbox(voice), None
+        speed = voice.get("speed", 1.0)  # Kokoro-era episode speed/pitch don't apply here
+        ep = {**ep, "pitch": voice.get("pitch", 0)}
         voice = json.dumps(voice, sort_keys=True)
     else:
         from kokoro_onnx import Kokoro

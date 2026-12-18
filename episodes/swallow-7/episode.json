@@ -1,7 +1,7 @@
 {
  "id": "swallow-7",
  "title": "What Happens If You Swallow These 7 Things?",
- "voice": "am_fenrir*0.7+am_puck*0.3",
+ "voice": "preset:cb_default_hype",
  "pitch": 2.0,
  "speed": 0.93,
  "lang": "en-us",

@@ -21,7 +21,7 @@ Goal: a fast, curious, 3D-animated explainer in our own toy-clay look. Long vide
 ## episode.json
 ```json
 {
-  "id": "slug", "title": "Question-style title?", "voice": "am_michael", "lang": "en-us", "speed": 1.0,
+  "id": "slug", "title": "Question-style title?", "voice": "preset:cb_default_hype", "lang": "en-us", "speed": 1.0,
   "quality": "final",
   "palette": {"bg": "#1d3557", "floor": "#264b73", "accent": "#ffd166"},
   "upload": {"title": "...", "description": "...", "tags": ["..."]},
@@ -56,7 +56,7 @@ Items: gum, seed, bug, coin, bone, magnet, battery (`make_item`). Add a `CHECKS`
 
 ## Before the render
 1. Hooks + titles: put a `topic` block on the episode and each chapter, run `python -m studio.hooks text episodes/<id>`, use the best-scoring hook as each chapter's first line (it is also the Short's first second) and the best title for `upload.title`.
-2. Voice: default `"voice": "am_fenrir*0.7+am_puck*0.3", "pitch": 2.0, "speed": 0.93` (clear, warm, a bit young). Never clone a real person's voice. Per-beat `speed` slows punchlines. Short sentences, second person, ~200 wpm.
+2. Voice: house voice `"voice": "preset:cb_default_hype"` (Chatterbox, chosen by the user 2026-12-18; backup `preset:cb_default`). See voices/README.md. Chatterbox runs in CI only (HF is blocked in the sandbox). Never clone a real person's voice. Per-beat `speed` slows punchlines. Short sentences, second person, ~200 wpm.
 3. SFX per beat: `"sfx": [[0.35, "pop"], [0.52, "gulp"]]` (fraction of the beat or seconds) from `studio/sfx.py`: whoosh pop chew gasp gulp squish bubbles plop ding flush.
 4. Music: `"music": {"mood": "playful", "volume": 0.2}`.
 5. Logic checker: `python -m studio.inspect scenes episodes/<id>` and `--vertical`; fix every FAIL (the workflow refuses to render otherwise). After the render the workflow also runs `inspect video` (black/frozen frames, pace, speech-to-text) and the thumbnail bot (`thumbnail_text` on the episode: 2-4 words).

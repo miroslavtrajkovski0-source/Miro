@@ -116,7 +116,7 @@ ch[-1]["beats"].append(outro)
 ch[-1]["beats"].append(B("Which one surprised you the most? Tell me in the comments.", "room", ["most?"], act="relief", person="a", sfx=[[0.3,"ding"]], min_dur=5.0))
 ep = {
  "id": "swallow-7", "title": "What Happens If You Swallow These 7 Things?",
- "voice": "am_fenrir*0.7+am_puck*0.3", "pitch": 2.0, "speed": 0.93, "lang": "en-us",
+ "voice": "preset:cb_default_hype", "pitch": 2.0, "speed": 0.93, "lang": "en-us",
  "pauses": {"sentence": 0.26, "clause": 0.07}, "quality": "final",
  "music": {"bpm": 104, "key": "C", "mood": "playful", "seed": 3, "volume": 0.2},
  "topic": {"object": "7 things", "mass": True, "a_object": "these 7 things", "verb": "swallow", "verb_past": "swallowed", "stakes": "high"},
