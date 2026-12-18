@@ -1,0 +1,19 @@
+[
+ {"name": "cb_default", "label": "Chatterbox built-in voice, lively", "engine": "chatterbox",
+  "exaggeration": 0.65, "cfg": 0.4},
+ {"name": "cb_default_hype", "label": "Chatterbox built-in voice, extra dramatic", "engine": "chatterbox",
+  "exaggeration": 0.95, "cfg": 0.3},
+ {"name": "cb_puck", "label": "Chatterbox cloning a synthetic young voice (Kokoro Puck)", "engine": "chatterbox",
+  "ref_from": {"name": "ref_puck", "kokoro": "am_puck", "pitch": 1.0}, "exaggeration": 0.7, "cfg": 0.35},
+ {"name": "cb_blend", "label": "Chatterbox cloning our current blend (natural delivery, same timbre)", "engine": "chatterbox",
+  "ref_from": {"name": "ref_blend", "kokoro": "am_fenrir*0.7+am_puck*0.3", "pitch": 2.0, "speed": 0.93},
+  "exaggeration": 0.7, "cfg": 0.35},
+ {"name": "cb_echo", "label": "Chatterbox cloning a synthetic bright voice (Kokoro Echo)", "engine": "chatterbox",
+  "ref_from": {"name": "ref_echo", "kokoro": "am_echo", "pitch": 1.5}, "exaggeration": 0.7, "cfg": 0.35},
+ {"name": "cb_fable", "label": "Chatterbox cloning a synthetic British voice (Kokoro Fable)", "engine": "chatterbox",
+  "ref_from": {"name": "ref_fable", "kokoro": "bm_fable", "pitch": 1.0}, "exaggeration": 0.7, "cfg": 0.35},
+ {"name": "turbo_puck", "label": "Chatterbox Turbo (newest model) with the Puck reference", "engine": "chatterbox",
+  "model": "turbo", "ref_from": {"name": "ref_puck", "kokoro": "am_puck", "pitch": 1.0}},
+ {"name": "kokoro_current", "label": "Current voice (Kokoro blend) for comparison", "engine": "kokoro",
+  "voice": "am_fenrir*0.7+am_puck*0.3", "pitch": 2.0, "speed": 0.93}
+]

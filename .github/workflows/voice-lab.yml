@@ -1,0 +1,46 @@
+name: voice-lab
+
+on:
+  workflow_dispatch:
+    inputs:
+      text:
+        description: "Lines to voice (empty = the swallow-7 hook)"
+        required: false
+        default: ""
+      only:
+        description: "Comma-separated preset names (empty = all in voices/presets.json)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  audition:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - name: Install (CPU torch + Chatterbox + Kokoro)
+        run: |
+          pip install torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements-chatterbox.txt -r requirements-voice.txt
+      - uses: actions/cache@v4
+        with: { path: models, key: kokoro-v1.0 }
+      - uses: actions/cache@v4
+        with: { path: ~/.cache/huggingface, key: chatterbox-0.1.7 }
+      - name: Voice every preset
+        env: { TEXT: "${{ inputs.text }}", ONLY: "${{ inputs.only }}" }
+        run: |
+          args=()
+          [ -n "$TEXT" ] && args+=(--text "$TEXT")
+          [ -n "$ONLY" ] && args+=(--only "$ONLY")
+          python -m studio.voicelab "${args[@]}"
+          cp voices/*.wav build/voicelab/ 2>/dev/null || true
+      - name: Release
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          tag="voice-lab-${{ github.run_number }}"
+          gh release create "$tag" build/voicelab/* --title "$tag" --notes-file build/voicelab/voicelab.md

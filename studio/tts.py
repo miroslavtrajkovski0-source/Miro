@@ -1,4 +1,12 @@
-"""Narration with Kokoro (free, local, CPU). One WAV per beat + timing.json.
+"""Narration (free, local, CPU). One WAV per beat + timing.json.
+
+Two engines:
+  * Kokoro (default): "voice": "am_fenrir*0.7+am_puck*0.3"
+  * Chatterbox (Resemble AI, MIT, zero-shot cloning from a ~10 s reference clip):
+      "voice": {"engine": "chatterbox", "ref": "voices/puck_ref.wav", "exaggeration": 0.7, "cfg": 0.35}
+    "ref" is optional (built-in voice). Use only reference clips we have the right to use:
+    synthetic voices (voices/*.wav made by studio.voicelab), our own recordings, or clearly
+    licensed ones. Never a real creator's or celebrity's voice.
 
     python -m studio.tts episodes/<id>
 """
@@ -52,6 +60,40 @@ def _voiced_span(a, sr):
     return (on[0] / 100, (on[-1] + 1) / 100) if len(on) else (0.0, len(a) / sr)
 
 
+class Chatterbox:
+    """Same create() shape as kokoro_onnx.Kokoro so speak() works with either engine."""
+
+    def __init__(self, cfg):
+        import torch
+        torch.set_num_threads(os.cpu_count() or 4)
+        if cfg.get("model") == "turbo":
+            from chatterbox.tts_turbo import ChatterboxTurboTTS as M
+        else:
+            from chatterbox.tts import ChatterboxTTS as M
+        self.torch, self.cfg = torch, cfg
+        self.model = M.from_pretrained(device="cpu")
+        self.sr = self.model.sr
+        ref = cfg.get("ref")
+        if ref:
+            self.model.prepare_conditionals(str(ref), exaggeration=cfg.get("exaggeration", 0.5))
+
+    def create(self, text, voice=None, speed=1.0, lang=None, clause_pause=None):
+        c = self.cfg
+        self.torch.manual_seed(int(c.get("seed", 7)))
+        kw = {"temperature": c.get("temperature", 0.8)}
+        if c.get("model") != "turbo":
+            kw.update(exaggeration=c.get("exaggeration", 0.5), cfg_weight=c.get("cfg", 0.5))
+        with self.torch.inference_mode():
+            wav = self.model.generate(text, **kw)
+        a = wav.squeeze(0).cpu().numpy().astype(np.float32)
+        if abs(speed - 1.0) > 0.01:  # Chatterbox has no speed knob; stretch without pitch change
+            import librosa
+            a = librosa.effects.time_stretch(a, rate=speed).astype(np.float32)
+        s0, s1 = _voiced_span(a, self.sr)  # trim model's leading/trailing silence
+        pad = int(0.04 * self.sr)
+        return a[max(0, int(s0 * self.sr) - pad): int(s1 * self.sr) + pad], self.sr
+
+
 def speak(k, text, style, speed, lang, pauses, pitch=0.0):
     """One sentence at a time, joined with a pause. Returns audio, sample rate and word timings.
 
@@ -95,7 +137,6 @@ def main(argv=None):
     ap.add_argument("episode")
     ap.add_argument("--models", default=os.environ.get("KOKORO_DIR", "models"))
     a = ap.parse_args(argv)
-    from kokoro_onnx import Kokoro
 
     ep_dir = Path(a.episode)
     ep = load_episode(ep_dir)
@@ -103,9 +144,14 @@ def main(argv=None):
     out.mkdir(parents=True, exist_ok=True)
     tim_path = out / "timing.json"
     timing = json.loads(tim_path.read_text()) if tim_path.exists() else {}
-    k = Kokoro(*map(str, ensure_models(Path(a.models))))
     voice, lang, speed = ep.get("voice", "am_michael"), ep.get("lang", "en-us"), ep.get("speed", 1.08)
-    style = voice_style(k, voice)
+    if isinstance(voice, dict) and voice.get("engine") == "chatterbox":
+        k, style, speed = Chatterbox(voice), None, ep.get("speed", 1.0)
+        voice = json.dumps(voice, sort_keys=True)
+    else:
+        from kokoro_onnx import Kokoro
+        k = Kokoro(*map(str, ensure_models(Path(a.models))))
+        style = voice_style(k, voice)
     pauses = ep.get("pauses", {"sentence": 0.22, "clause": 0.08})
     pitch = float(ep.get("pitch", 0))
     for bid, beat in ep["_beats"].items():
