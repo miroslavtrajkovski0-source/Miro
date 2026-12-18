@@ -12,7 +12,7 @@ import random
 import bpy
 from mathutils import Euler, Vector
 
-from .. import organs, sets
+from .. import anim, organs, sets
 from ..human import aim, build_human, key_pose, relaxed, turn
 from ..scenes import hex_rgba
 from . import gum as G
@@ -195,9 +195,7 @@ def room(frames, vertical, spec):
             # tosses it up like a snack, head back, mouth open... and it goes straight down
             it = make_item(item_kind, r=0.015 if item_kind != "bone" else 0.025, name="item")
             start = mouth + fwd * 0.3 + side * 0.12 + Vector((0, 0, -0.45))
-            peak = mouth + fwd * 0.12 + side * 0.03 + Vector((0, 0, 0.2))
-            arc = [start.lerp(peak, k / 4) + Vector((0, 0, 0.08 * math.sin(math.pi * k / 4))) for k in range(5)]
-            arc += [peak.lerp(mouth + fwd * 0.01, k / 3) for k in (1, 2, 3)]
+            arc = anim.parabola(start, mouth + fwd * 0.01, 0.18, n=14)  # a real throw: gravity, not a zig-zag
             it.location = start
             it.keyframe_insert("location", frame=1)
             organs.along(it, arc, int(F * .1), f_in, ease=False)
@@ -228,6 +226,9 @@ def room(frames, vertical, spec):
             gl.data.energy, gl.data.shadow_soft_size = 1.5, 0.05
             gl.parent = it
             gl.location = (0.03, -0.05, 0.03)
+            gl.data.keyframe_insert("energy", frame=f_in - 3)
+            gl.data.energy = 0.0  # off once it's in the mouth, or it lights the chin orange
+            gl.data.keyframe_insert("energy", frame=f_in)
             look = [(0, it), (0.35, None)]
         else:  # a fly buzzes around and goes into a yawning mouth
             it = make_item("bug", r=0.012)
@@ -314,7 +315,9 @@ def xray(frames, vertical, spec):
     key_pose(rig, 1)
     dim_lights(0.07)
     eyes = [o for o in bpy.data.objects if o.name.startswith("man_eyes")]
-    organs.set_xray([body] + eyes)
+    organs.set_xray([body])
+    for e in eyes:  # glass eyeballs in a glass head looked like goggles
+        e.hide_render = True
     g = organs.gut(rig)
     kind, mode = spec.get("item", "coin"), spec.get("mode", "travel")
     r = {"bug": 0.016, "bone": 0.025}.get(kind, 0.016)
@@ -632,6 +635,8 @@ def lineup(frames, vertical, spec):
         if k == "bone":
             it.rotation_euler = (0, 0, math.radians(90))
         items.append(it)
+        if spec.get("drop"):  # they fall onto the table one by one, bounce and settle
+            anim.drop_bounce(it, it.location.z, 1 + int(F * 0.055 * i), height=0.5, squash=0.22)
         if spec.get("fx") == "danger":
             bpy.ops.object.light_add(type="POINT", location=(it.location.x, y - 0.06, z + 0.07))
             L = bpy.context.object

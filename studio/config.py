@@ -6,7 +6,7 @@ QUALITY = {
     # "final" renders 720p and is upscaled to 1080p in assembly (smooth clay look survives that well).
     "smoke": {"res": (426, 240), "samples": 2, "fps": 12},  # pipeline test only
     "draft": {"res": (854, 480), "samples": 3, "fps": 24},
-    "final": {"res": (1280, 720), "samples": 6, "fps": 24},
+    "final": {"res": (1280, 720), "samples": 6, "fps": 24, "motion_blur": True},
     "hq": {"res": (1920, 1080), "samples": 16, "fps": 30, "motion_blur": True},
 }
 

@@ -33,14 +33,16 @@
  ],
  "hook": [
   {
-   "say": "Seven things you could swallow by accident. Some are totally harmless,",
+   "say": "I'm begging you, never swallow these seven things.",
    "emph": [
-    "harmless,"
+    "begging",
+    "never"
    ],
    "scene": {
     "type": "shot",
     "shot": "swallow.lineup",
-    "fx": "danger"
+    "fx": "danger",
+    "drop": true
    },
    "sfx": [
     [
@@ -51,8 +53,9 @@
    "min_dur": 4.2
   },
   {
-   "say": "and one of them can burn a hole in you in just two hours.",
+   "say": "Some are totally harmless, but one of them can burn a hole in you in just two hours.",
    "emph": [
+    "harmless,",
     "two",
     "hours."
    ],
@@ -114,9 +117,9 @@
    },
    "beats": [
     {
-     "say": "This is what happens if you swallow gum.",
+     "say": "Here's the thing about swallowing gum.",
      "emph": [
-      "swallow",
+      "thing",
       "gum."
      ],
      "scene": {
@@ -327,10 +330,10 @@
    },
    "beats": [
     {
-     "say": "Now, what if you swallow a watermelon seed?",
+     "say": "Everyone says a watermelon will grow in your stomach. Let's check.",
      "emph": [
       "watermelon",
-      "seed?"
+      "check."
      ],
      "scene": {
       "type": "shot",
@@ -723,9 +726,10 @@
    },
    "beats": [
     {
-     "say": "Now, a coin. What happens if you swallow one?",
+     "say": "Why is nobody talking about how often kids swallow coins?",
      "emph": [
-      "coin."
+      "nobody",
+      "coins?"
      ],
      "scene": {
       "type": "shot",
@@ -919,10 +923,9 @@
    },
    "beats": [
     {
-     "say": "What if you swallow a fish bone?",
+     "say": "This is how you get a fish bone stuck in your throat.",
      "emph": [
-      "fish",
-      "bone?"
+      "stuck"
      ],
      "scene": {
       "type": "shot",
@@ -1101,8 +1104,9 @@
    },
    "beats": [
     {
-     "say": "Never swallow two magnets. Here's why.",
+     "say": "I'm begging you, never swallow two magnets.",
      "emph": [
+      "begging",
       "two",
       "magnets."
      ],
@@ -1311,10 +1315,10 @@
    },
    "beats": [
     {
-     "say": "Never swallow a button battery. Here's why.",
+     "say": "Did you know a button battery can burn through your throat in two hours?",
      "emph": [
-      "button",
-      "battery."
+      "two",
+      "hours?"
      ],
      "scene": {
       "type": "shot",

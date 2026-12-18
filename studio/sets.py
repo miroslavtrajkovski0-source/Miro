@@ -279,6 +279,51 @@ def window(loc=(2.0, 2.04, 1.45), w=1.3, h=1.3):
     L.visible_camera = False
 
 
+def _bump(m, scale=60.0, strength=0.12, kind="noise"):
+    """Fine surface texture (fabric weave, wall plaster) so big flat areas don't look like plastic."""
+    nt = m.node_tree
+    b = nt.nodes["Principled BSDF"]
+    tex = nt.nodes.new("ShaderNodeTexNoise" if kind == "noise" else "ShaderNodeTexWave")
+    tex.inputs["Scale"].default_value = scale
+    if kind == "noise":
+        tex.inputs["Detail"].default_value = 6
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = strength
+    nt.links.new(tex.outputs["Fac"], bump.inputs["Height"])
+    nt.links.new(bump.outputs["Normal"], b.inputs["Normal"])
+    return m
+
+
+def extras(rnd):
+    """Lived-in details: second pillow, throw blanket, curtains, wall clock, side table, slippers."""
+    pil2 = _mat("pillow2", "#2a9d8f", rough=0.95)
+    _bump(pil2, 120, 0.15)
+    box("pillow2", (0.55, 1.57, 0.66), (0.38, 0.13, 0.34), pil2, 0.08, rot=(0.25, 0, -0.35))
+    throw = _mat("throw", "#f4a261", rough=0.95)
+    _bump(throw, 40, 0.3, kind="wave")
+    box("throw", (-0.95, 1.5, 0.5), (0.5, 0.8, 0.025), throw, 0.012, rot=(0.15, 0.05, 0.08))
+    box("throw_hang", (-0.95, 1.08, 0.36), (0.5, 0.025, 0.26), throw, 0.012, rot=(0.05, 0, 0.08))
+    cur = _mat("curtain", "#c9d6df", rough=0.95)
+    _bump(cur, 6, 0.6, kind="wave")
+    for sx in (-1, 1):
+        box("curtain", (2.0 + sx * 0.82, 2.02, 1.45), (0.32, 0.06, 2.1), cur, 0.02)
+    cyl("clock", (0.75, 2.09, 2.15), 0.17, 0.035, _mat("clock_rim", "#2b2b2b", 0.35), rot=(math.pi / 2, 0, 0))
+    cyl("clock_face", (0.75, 2.065, 2.15), 0.15, 0.01, _mat("clock_face", "#fbfbf8", 0.6), rot=(math.pi / 2, 0, 0))
+    hand = _mat("clock_hand", "#222222", 0.4)
+    box("clock_h1", (0.75, 2.055, 2.19), (0.012, 0.004, 0.09), hand, 0.001)
+    box("clock_h2", (0.78, 2.055, 2.14), (0.012, 0.004, 0.11), hand, 0.001, rot=(0, -1.0, 0))
+    wd = wood_mat("side_wood", "#8a5a35", "#5c3a1e", scale=3, planks=False)
+    cyl("side_table", (1.05, 1.0, 0.5), 0.24, 0.03, wd)
+    cyl("side_leg", (1.05, 1.0, 0.25), 0.025, 0.5, _mat("side_leg", "#222222", 0.35, metal=0.5))
+    cyl("side_vase", (1.0, 1.02, 0.6), 0.05, 0.17, _mat("vase", "#e9c46a", 0.25, coat=0.6))
+    for i, c in enumerate(("#7fb069", "#5a8f4e", "#9cc58a")):
+        sphere("vase_leaf", (1.0 + 0.03 * (i - 1), 1.02, 0.73 + 0.02 * i), (0.05, 0.035, 0.06), _mat(f"vleaf{i}", c, 0.6))
+    box("remote", (-0.55, 1.35, 0.505), (0.05, 0.17, 0.02), _mat("remote_m", "#1d1d1f", 0.35), 0.006, rot=(0, 0, 0.4))
+    sl = _mat("slipper", "#6d597a", 0.95)
+    for k, (sx, a) in enumerate(((-0.12, 0.2), (0.05, -0.15))):
+        box("slipper", (0.4 + sx, 0.95 + 0.03 * k, 0.025), (0.1, 0.26, 0.05), sl, 0.03, rot=(0, 0, a))
+
+
 def living_room(wall="#e9e1d4", accent_wall="#8fb3a3", seed=4):
     """Furnished living room. Back wall at y=2.1, left wall at x=-3; camera usually at -y looking +y."""
     wd = wood_mat("floor_wood", "#b07b4f", "#7a4e2d", scale=2.2)
@@ -301,6 +346,11 @@ def living_room(wall="#e9e1d4", accent_wall="#8fb3a3", seed=4):
     frame((-0.9, 2.09, 1.75), (0.6, 0.03, 0.45), "#e76f51")
     frame((-0.15, 2.09, 1.8), (0.4, 0.03, 0.55), "#2a9d8f")
     frame((-3.0, 0.6, 1.6), (0.03, 0.7, 0.5), "#f4a261")
+    extras(random.Random(seed))
+    _bump(wm, 25, 0.05)
+    for m in bpy.data.materials:
+        if m.name.startswith("sofa_fabric"):
+            _bump(m, 140, 0.18)
     # soft fill so shadows are never pitch black
     w = bpy.context.scene.world or bpy.data.worlds.new("w")
     bpy.context.scene.world = w

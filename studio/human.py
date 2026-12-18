@@ -167,7 +167,7 @@ def build_human(name="human", skin="#c98b62", shirt="#2f6fde", pants="#2b2d42", 
             else:
                 mi = mats["skin"]
                 rel = cen - head_c
-                if reg == "head" and eye_z + 0.016 < cen.z < eye_z + 0.027 and rel.y < -0.075 and 0.015 < abs(cen.x) < 0.058:
+                if reg == "head" and eye_z + 0.006 < cen.z < eye_z + 0.04 and rel.y < -0.06 and 0.006 < abs(cen.x - head_c.x) < 0.07:
                     mi = mats["brow"]
                 elif reg == "head" and (cen.z > eye_z + 0.055 + max(0.0, -rel.y) * 0.1 or (cen.z > eye_z + 0.01 and rel.y > -0.035)
                                       or (cen.z > eye_z - 0.07 and rel.y > 0.03)):
@@ -190,8 +190,11 @@ def build_human(name="human", skin="#c98b62", shirt="#2f6fde", pants="#2b2d42", 
     bpy.context.collection.objects.link(body)
     for key, col, kw in (("skin", skin, {"rough": 0.45, "sss": 0.15}), ("shirt", shirt, {"rough": 0.8, "sheen": 0.4}),
                          ("pants", pants, {"rough": 0.85, "sheen": 0.3}), ("hair", hair, {"rough": 0.6}),
-                         ("shoes", shoes, {"rough": 0.35}), ("brow", "#5a3a28", {"rough": 0.9})):
+                         ("shoes", shoes, {"rough": 0.35}), ("brow", skin, {"rough": 0.45, "sss": 0.15})):
         me.materials.append(_mat(f"{name}_{key}", col, **kw))
+    rest = me.attributes.new("rest", "FLOAT_VECTOR", "POINT")
+    rest.data.foreach_set("vector", [c for vx in me.vertices for c in vx.co])
+    _brow_shader(me.materials[mats["brow"]], skin, hair, head_c.x, eye_z)
     # clothes and hair sit slightly off the skin; push them out a touch along normals
     me_bm = bmesh.new()
     me_bm.from_mesh(me)
@@ -246,6 +249,62 @@ def build_human(name="human", skin="#c98b62", shirt="#2f6fde", pants="#2b2d42", 
         _add_hair_strands(body, mats["hair"], hair)
     rig.location = location
     return rig, body
+
+
+def _brow_shader(m, skin, hair, cx, eye_z):
+    """Painted eyebrows with a soft arched shape and hair-like streaks, computed from the rest pose
+    (a 'rest' attribute), so they follow the face. The old face-by-face brows looked blocky."""
+    from .scenes import hex_rgba
+    nt = m.node_tree
+    N, L = nt.nodes.new, nt.links.new
+    bsdf = nt.nodes["Principled BSDF"]
+    attr = N("ShaderNodeAttribute")
+    attr.attribute_name = "rest"
+    sep = N("ShaderNodeSeparateXYZ")
+    L(attr.outputs["Vector"], sep.inputs[0])
+
+    def op(kind, a, b=None, clamp=False):
+        n = N("ShaderNodeMath")
+        n.operation = kind
+        n.use_clamp = clamp
+        for i, v in enumerate((a, b)):
+            if v is None:
+                continue
+            if isinstance(v, (int, float)):
+                n.inputs[i].default_value = v
+            else:
+                L(v, n.inputs[i])
+        return n.outputs[0]
+
+    def smooth(v, lo, hi):
+        n = N("ShaderNodeMapRange")
+        n.interpolation_type = "SMOOTHSTEP"
+        L(v, n.inputs["Value"])
+        n.inputs["From Min"].default_value, n.inputs["From Max"].default_value = lo, hi
+        return n.outputs["Result"]
+
+    x = op("ABSOLUTE", op("SUBTRACT", sep.outputs["X"], cx))
+    u = op("DIVIDE", op("SUBTRACT", x, 0.014), 0.048, clamp=True)            # 0 inner end, 1 tail
+    centre = op("ADD", op("MULTIPLY", op("SINE", op("MULTIPLY", u, 2.6)), 0.0065), eye_z + 0.02)
+    half = op("ADD", op("MULTIPLY", u, -0.0036), 0.0068)                      # thicker near the nose
+    d = op("DIVIDE", op("ABSOLUTE", op("SUBTRACT", sep.outputs["Z"], centre)), half)
+    body_m = op("SUBTRACT", 1.0, smooth(d, 0.55, 1.05))
+    ends = op("MULTIPLY", smooth(op("SUBTRACT", x, 0.0), 0.012, 0.02), op("SUBTRACT", 1.0, smooth(x, 0.056, 0.064)))
+    noise = N("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = 1.0
+    mp = N("ShaderNodeMapping")
+    mp.inputs["Scale"].default_value = (900, 900, 160)
+    L(attr.outputs["Vector"], mp.inputs["Vector"])
+    L(mp.outputs["Vector"], noise.inputs["Vector"])
+    streak = op("ADD", op("MULTIPLY", noise.outputs["Fac"], 0.55), 0.55)
+    mask = op("MINIMUM", op("MULTIPLY", op("MULTIPLY", body_m, ends), streak), 1.0)
+    mix = N("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    L(mask, mix.inputs["Factor"])
+    mix.inputs["A"].default_value = hex_rgba(skin)
+    r, g, b, _ = hex_rgba(hair)
+    mix.inputs["B"].default_value = (r * 1.15 + 0.01, g * 1.1 + 0.006, b + 0.004, 1)
+    L(mix.outputs["Result"], bsdf.inputs["Base Color"])
 
 
 def _add_hair_strands(body, hair_mat_index, color):

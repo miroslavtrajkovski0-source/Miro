@@ -607,6 +607,8 @@ def build_beat(spec, frames, palette, vertical=False):
     if spec.get("type") == "shot":  # hand-made story shot (studio/shots/<episode>.py)
         from . import shots
         shots.run(spec["shot"], frames, vertical, spec)
+        from . import anim
+        anim.polish(frames)
         bpy.app.handlers.frame_change_pre.clear()
         return sc
     stage(spec, palette)

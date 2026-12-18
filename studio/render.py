@@ -30,6 +30,7 @@ def setup_render(sc, out_dir, vertical, quality):
     c.use_adaptive_sampling = False
     sc.render.use_persistent_data = True
     sc.render.use_motion_blur = q.get("motion_blur", False)
+    sc.render.motion_blur_shutter = 0.35  # soft on fast moves, invisible on slow ones
     w, h = q["res"]
     sc.render.resolution_x, sc.render.resolution_y = (h, w) if vertical else (w, h)
     sc.render.resolution_percentage = 100

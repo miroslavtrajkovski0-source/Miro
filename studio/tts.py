@@ -151,6 +151,14 @@ def voice_style(k, spec):
     return (acc / total).astype(np.float32)
 
 
+MAX_HOLD = 0.7  # at most this much silence after a line, or the cut feels late
+
+
+def beat_len(beat, speech):
+    """min_dur gives an animation room to play out, but never more than MAX_HOLD of silence."""
+    return max(speech, min(beat.get("min_dur", 0), speech + beat.get("hold", MAX_HOLD)))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("episode")
@@ -183,12 +191,12 @@ def main(argv=None):
         key = f"{voice}|{sp}|{pitch}|{pauses}|{text}"
         if bid in timing and timing[bid].get("key") == key and wav.exists():
             speech_len = sf.info(wav).duration
-            timing[bid]["dur"] = round(max(beat.get("min_dur", 0), speech_len), 3)
+            timing[bid]["dur"] = round(beat_len(beat, speech_len), 3)
             continue
         samples, sr, words = speak(k, text, style, sp, lang, pauses, pitch)
         samples = np.concatenate([samples, np.zeros(int(TAIL * sr), dtype=samples.dtype)])
         sf.write(wav, samples, sr)
-        dur = max(beat.get("min_dur", 0), len(samples) / sr)
+        dur = beat_len(beat, len(samples) / sr)
         timing[bid] = {"text": text, "key": key, "dur": round(dur, 3), "words": words}
         print(f"[tts] {bid} {dur:.2f}s", flush=True)
     tim_path.write_text(json.dumps(timing, indent=1))

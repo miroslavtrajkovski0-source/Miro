@@ -79,6 +79,9 @@ def set_xray(objs, amount_frames=None, color="#9fd8ff"):
     for o in objs:
         if o.type != "MESH":
             continue
+        for md in o.modifiers:  # fuzzy particle hair inside a glass head read as spooky
+            if md.type == "PARTICLE_SYSTEM":
+                md.show_render = md.show_viewport = False
         for i in range(len(o.material_slots)):
             o.material_slots[i].material = xm
     return xm

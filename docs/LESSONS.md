@@ -1,0 +1,64 @@
+# Mistakes log: read before every job, add to it after every mistake
+
+Each entry: what went wrong -> the rule that prevents it. Newest at the bottom of each section.
+
+## Story and content
+- v1 was abstract clay shapes and "a random chicken", with no meaning -> every shot shows a real
+  cause -> effect mini-story with humans in a furnished, semi-realistic world.
+- Hook was weak ("terrible") -> run `python -m studio.hooks text` and use the top hook. Always try
+  the owner's 5 house tactics. Fact keys must be TRUE; never invent a fact to fit a formula.
+- Scary hook on a harmless topic feels like a trick -> "never/begging/bad outcome" only for real risk.
+
+## Voice and audio
+- Kokoro voices were judged "terrible" -> house voice is Chatterbox `preset:cb_default_hype`
+  (backup `preset:cb_default`). See voices/README.md. Never clone a real creator's voice.
+- Kokoro rushed or swallowed a short sentence after a long one in the same batch -> voice ONE
+  sentence at a time and join with a pause (studio/tts.py speak()).
+- Music felt weird -> mood "playful", volume ~0.22, ducked under the voice.
+- 2-3.6 s of silence before some cuts (min_dur longer than the line) -> keep min_dur at most
+  speech + 0.6 s; inspect.py warns about "silence before the cut".
+- Whisper "missed words" at chapter openers were the whoosh SFX covering the first word -> keep the
+  whoosh before the first word (t <= 0.02) and quieter.
+
+## Animation and rig (Blender 5, MakeHuman rig)
+- key_pose() forces QUATERNION rotation; Euler keys on the jaw never played -> key the jaw (and
+  every bone) in quaternions (`_jaw` in shots/gum.py).
+- Blender 5 slotted actions: copying `animation_data.action` or reading `action.fcurves` fails ->
+  use COPY_LOCATION/COPY_ROTATION constraints to make things follow each other.
+- IK hand-to-mouth looked broken -> toss the item in an arc into the open mouth instead.
+- Throat bulge invisible: empty in the wrong place, strength too low -> neck03 -> neck01, offset
+  forward 0.055, strength 0.06, Displace right after the Armature modifier.
+- Linear/constant keys look robotic -> every key uses Bezier with ease in/out (studio/anim.py).
+
+## Look and materials
+- Mirror-like metal reflected the pink gut and vanished -> metals roughness >= 0.35 plus a hint of
+  emission or a rim light when inside the body.
+- Opaque organs hid the item in x-ray shots -> glassy() organs (transparent mix) in x-ray.
+- Voronoi SMOOTH_F1 in a bump node made the intestine shot 60 s/frame -> F1 voronoi, no subsurface
+  (16 s/frame). Check s/frame on one frame before any full render.
+- Crew-neck collar edge was jagged -> neck cut rule in human.py (do not simplify it).
+
+## Checks and tooling
+- Prefix matching in the checker ("gum" matched "gum_pack") -> match exact names or "name.NNN".
+- Objects embedded in another counted as hidden -> a first ray hit on the object itself = visible.
+- Items off-screen in 9:16 -> camera aim follows the item; run `inspect scenes --vertical` too.
+- Whisper in CI crashed on av.open -> feed it 16 kHz numpy samples.
+- voice-lab first run: ffmpeg missing on the runner -> apt-get install ffmpeg in every job that encodes.
+- Chatterbox Turbo on CPU: float64 from loudness normalisation crashed the tokenizer ->
+  prepare_conditionals(..., norm_loudness=False). One bad preset must not kill a batch (try/except).
+- Render workflow grepped episode.json for "chatterbox" and missed `preset:` voices -> resolve the
+  voice with tts.resolve_voice() before deciding what to install.
+
+## Network and environment
+- huggingface.co and archive.org are blocked in the sandbox -> models that need HF run only in
+  GitHub Actions. Never proxy a blocked host through Actions to bring files back.
+- PC folder ~/Animacije-videi: access was denied -> don't ask again.
+
+## 2026-12-18 polish pass
+- Eyebrows painted face-by-face looked like blocky lightning bolts -> shader brows from a "rest"
+  attribute (human._brow_shader): soft arch, hair streaks, follow the face.
+- Blinks: orbicularis03.L/R local X +35 deg closes the eye fully, -35 widens it (tested on renders).
+  When testing a pose by hand, clear the rig's animation first or the keys overwrite it.
+- Hair particles inside the x-ray glass head looked spooky -> set_xray() hides particle systems.
+- swallow-7 episode.json is hand-edited after make_episode.py (new hooks/openers): don't regenerate
+  it from the script without porting the edits.
