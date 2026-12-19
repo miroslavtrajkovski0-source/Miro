@@ -76,35 +76,80 @@ def resolve_voice(voice):
 
 
 class Chatterbox:
-    """Same create() shape as kokoro_onnx.Kokoro so speak() works with either engine."""
+    """Same create() shape as kokoro_onnx.Kokoro so speak() works with either engine.
 
-    def __init__(self, cfg):
+    With a director plan, every sentence gets its own emotion settings, and a sentence with a
+    non-verbal sound ([gasp], [cough], [laugh]...) is voiced by Chatterbox Turbo, which is the only
+    model that performs those tags. Turbo is cloned from a clip of the house voice itself."""
+
+    HOUSE_REF_TEXT = ("Okay, so here's the crazy part. Your body is way smarter than you think, "
+                      "and today we're finding out exactly what happens inside it.")
+
+    def __init__(self, cfg, work_dir=None):
         import torch
         torch.set_num_threads(os.cpu_count() or 4)
         if cfg.get("model") == "turbo":
             from chatterbox.tts_turbo import ChatterboxTurboTTS as M
         else:
             from chatterbox.tts import ChatterboxTTS as M
-        self.torch, self.cfg = torch, cfg
+        self.torch, self.cfg, self.work_dir = torch, cfg, Path(work_dir or ".")
         self.model = M.from_pretrained(device="cpu")
         self.sr = self.model.sr
+        self._turbo = None
         ref = cfg.get("ref")
         if ref:
-            ex = cfg.get("exaggeration", 0.5)
-            try:  # Turbo's loudness normalisation hands float64 to the tokenizer on CPU
-                self.model.prepare_conditionals(str(ref), exaggeration=ex, norm_loudness=False)
-            except TypeError:
-                self.model.prepare_conditionals(str(ref), exaggeration=ex)
+            self._prep(self.model, ref, cfg.get("exaggeration", 0.5))
 
-    def create(self, text, voice=None, speed=1.0, lang=None, clause_pause=None):
-        c = self.cfg
+    @staticmethod
+    def _prep(model, ref, ex=0.5):
+        try:  # Turbo's loudness normalisation hands float64 to the tokenizer on CPU
+            model.prepare_conditionals(str(ref), exaggeration=ex, norm_loudness=False)
+        except TypeError:
+            model.prepare_conditionals(str(ref), exaggeration=ex)
+
+    def turbo(self):
+        """Turbo, cloned from a clip of the house voice (made once per episode, then reused)."""
+        if self._turbo is None:
+            import soundfile as _sf
+            if self.cfg.get("model") == "turbo":
+                self._turbo = self.model
+                return self._turbo
+            ref = self.work_dir / "house_ref.wav"
+            if not ref.exists():
+                a, sr = self._gen(self.model, self.HOUSE_REF_TEXT, {})
+                _sf.write(ref, a, sr)
+            from chatterbox.tts_turbo import ChatterboxTurboTTS
+            self._turbo = ChatterboxTurboTTS.from_pretrained(device="cpu")
+            self._prep(self._turbo, ref)
+        return self._turbo
+
+    def _gen(self, model, text, plan):
+        c = {**self.cfg, **{k: v for k, v in plan.items() if v is not None}}
         self.torch.manual_seed(int(c.get("seed", 7)))
         kw = {"temperature": c.get("temperature", 0.8)}
-        if c.get("model") != "turbo":
+        if model is not self._turbo:
             kw.update(exaggeration=c.get("exaggeration", 0.5), cfg_weight=c.get("cfg", 0.5))
         with self.torch.inference_mode():
-            wav = self.model.generate(text, **kw)
-        a = wav.squeeze(0).cpu().numpy().astype(np.float32)
+            wav = model.generate(text, **kw)
+        return wav.squeeze(0).cpu().numpy().astype(np.float32), model.sr
+
+    def create(self, text, voice=None, speed=1.0, lang=None, clause_pause=None, plan=None):
+        plan = dict(plan or {})
+        tags = plan.pop("before", None), plan.pop("after", None)
+        plan.pop("mood", None)
+        speed = speed * plan.pop("speed", 1.0)
+        a = None
+        if any(tags):
+            from studio.director import tagged
+            try:
+                a, sr = self._gen(self.turbo(), tagged(text, dict(zip(("before", "after"), tags))), plan)
+            except Exception as e:  # never lose a line over a sound effect
+                print(f"[tts] turbo failed ({e}); voicing without the sound", flush=True)
+        if a is None:
+            a, sr = self._gen(self.model, text, plan)
+        if sr != self.sr:
+            import librosa
+            a = librosa.resample(a, orig_sr=sr, target_sr=self.sr).astype(np.float32)
         if abs(speed - 1.0) > 0.01:  # Chatterbox has no speed knob; stretch without pitch change
             import librosa
             a = librosa.effects.time_stretch(a, rate=speed).astype(np.float32)
@@ -113,7 +158,7 @@ class Chatterbox:
         return a[max(0, int(s0 * self.sr) - pad): int(s1 * self.sr) + pad], self.sr
 
 
-def speak(k, text, style, speed, lang, pauses, pitch=0.0):
+def speak(k, text, style, speed, lang, pauses, pitch=0.0, plans=None):
     """One sentence at a time, joined with a pause. Returns audio, sample rate and word timings.
 
     Kokoro can rush a short sentence that follows a longer one in the same batch; voicing each
@@ -122,7 +167,8 @@ def speak(k, text, style, speed, lang, pauses, pitch=0.0):
     parts = [p for p in re.split(r"(?<=[.!?])\s+", text.strip()) if p]
     out, words, sr, t = [], [], 24000, 0.0
     for i, p in enumerate(parts):
-        a, sr = k.create(p, voice=style, speed=speed, lang=lang, clause_pause=pauses["clause"])
+        kw = {"plan": plans[i][1]} if plans else {}
+        a, sr = k.create(p, voice=style, speed=speed, lang=lang, clause_pause=pauses["clause"], **kw)
         if pitch:  # brighter / younger timbre without changing timing
             import librosa
             a = librosa.effects.pitch_shift(a, sr=sr, n_steps=pitch).astype(np.float32)
@@ -174,7 +220,7 @@ def main(argv=None):
     voice, lang, speed = ep.get("voice", DEFAULT_VOICE), ep.get("lang", "en-us"), ep.get("speed", 1.08)
     voice = resolve_voice(voice)
     if isinstance(voice, dict) and voice.get("engine") == "chatterbox":
-        k, style = Chatterbox(voice), None
+        k, style = Chatterbox(voice, out), None
         speed = voice.get("speed", 1.0)  # Kokoro-era episode speed/pitch don't apply here
         ep = {**ep, "pitch": voice.get("pitch", 0)}
         voice = json.dumps(voice, sort_keys=True)
@@ -184,16 +230,25 @@ def main(argv=None):
         style = voice_style(k, voice)
     pauses = ep.get("pauses", {"sentence": 0.22, "clause": 0.08})
     pitch = float(ep.get("pitch", 0))
+    direct = isinstance(k, Chatterbox) and ep.get("director", True)
+    stakes_of = {f"c{i:02d}": ch.get("topic", {}).get("stakes", "low")
+                 for i, ch in enumerate(ep.get("chapters", []), 1)}
     for bid, beat in ep["_beats"].items():
         text = beat["say"].strip()
         wav = out / f"{bid}.wav"
         sp = beat.get("speed", speed)  # a beat can slow down for a punchline
-        key = f"{voice}|{sp}|{pitch}|{pauses}|{text}"
+        plans = None
+        if direct:
+            from studio.director import plan_beat
+            plans = plan_beat(beat, stakes_of.get(bid[:3], "high"))
+            if [p for p, _ in plans] != [p for p in re.split(r"(?<=[.!?])\s+", text) if p]:
+                plans = None  # sentence split mismatch: fall back to the plain voice
+        key = f"{voice}|{sp}|{pitch}|{pauses}|{text}|{json.dumps(plans, sort_keys=True) if plans else ''}"
         if bid in timing and timing[bid].get("key") == key and wav.exists():
             speech_len = sf.info(wav).duration
             timing[bid]["dur"] = round(beat_len(beat, speech_len), 3)
             continue
-        samples, sr, words = speak(k, text, style, sp, lang, pauses, pitch)
+        samples, sr, words = speak(k, text, style, sp, lang, pauses, pitch, plans)
         samples = np.concatenate([samples, np.zeros(int(TAIL * sr), dtype=samples.dtype)])
         sf.write(wav, samples, sr)
         dur = beat_len(beat, len(samples) / sr)

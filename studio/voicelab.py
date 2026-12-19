@@ -71,13 +71,52 @@ def mp3(wav, out):
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(wav), "-b:a", "160k", str(out)], check=True)
 
 
+def director_demo(episode, beats, out):
+    """Same lines, before and after: A = flat house voice, B = directed performance + clarity EQ."""
+    from .assemble import VOICE_CHAIN
+    from .config import load_episode
+    from .director import plan_beat, tagged
+    ep = load_episode(Path(episode))
+    presets = {p["name"]: p for p in json.loads((VOICES / "presets.json").read_text())}
+    cfg = {k: v for k, v in presets["cb_default_hype"].items() if k not in ("name", "label", "engine")}
+    out.mkdir(parents=True, exist_ok=True)
+    k = tts.Chatterbox(cfg, out)
+    stakes = {f"c{i:02d}": c.get("topic", {}).get("stakes", "low") for i, c in enumerate(ep["chapters"], 1)}
+    rows = {"A": [], "B": []}
+    notes = ["# Voice director test", "", "A = old flat voice, B = directed (emotion per line, sounds, clearer EQ)", ""]
+    for bid in beats.split(","):
+        beat = ep["_beats"][bid]
+        plans = plan_beat(beat, stakes.get(bid[:3], "high"))
+        a, sr, _ = tts.speak(k, beat["say"], None, 1.0, "en-us", PAUSES)
+        b, _, _ = tts.speak(k, beat["say"], None, 1.0, "en-us", PAUSES, 0, plans)
+        gap = np.zeros(int(0.6 * sr), np.float32)
+        rows["A"] += [loud(a), gap]
+        rows["B"] += [loud(b), gap]
+        notes.append(f"- **{bid}**: " + " ".join(f"_({p['mood']})_ {tagged(t, p)}" for t, p in plans))
+        print(notes[-1], flush=True)
+    for name, r in rows.items():
+        sf.write(out / f"{name}.wav", np.concatenate(r), sr)
+    af = VOICE_CHAIN + ",loudnorm=I=-16"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(out / "A.wav"), "-af", "aresample=48000,loudnorm=I=-16",
+                    "-b:a", "192k", str(out / "A_old_flat.mp3")], check=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(out / "B.wav"), "-af", af,
+                    "-b:a", "192k", str(out / "B_directed.mp3")], check=True)
+    for name in rows:
+        (out / f"{name}.wav").unlink()
+    (out / "voicelab.md").write_text("\n".join(notes) + "\n")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--text", default=LINES)
     ap.add_argument("--only", default="")
     ap.add_argument("--out", default="build/voicelab")
     ap.add_argument("--models", default=os.environ.get("KOKORO_DIR", "models"))
+    ap.add_argument("--director", default="", help="episode dir: A/B test of the voice director")
+    ap.add_argument("--beats", default="h00b01,h00b02,c03b03,c05b07,c06b10,c01b12")
     a = ap.parse_args(argv)
+    if a.director:
+        return director_demo(a.director, a.beats, Path(a.out))
     presets = json.loads((VOICES / "presets.json").read_text())
     if a.only:
         keep = set(a.only.split(","))

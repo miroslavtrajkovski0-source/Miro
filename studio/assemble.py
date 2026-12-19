@@ -18,6 +18,13 @@ SR = 24000
 FONT = "Inter Display Black"
 
 
+# voice chain: the 24 kHz TTS sounded hollow ("from a well") -> 48 kHz, cut the boxy low-mids,
+# lift presence and add air with a harmonic exciter, then a gentle compressor for an up-front voice
+VOICE_CHAIN = ("aresample=48000,highpass=f=85,equalizer=f=320:t=q:w=1.0:g=-4,equalizer=f=2800:t=q:w=1.2:g=3.5,"
+               "equalizer=f=6500:t=q:w=1.4:g=2,aexciter=amount=1.2:drive=5:blend=0:freq=5500:ceil=16000,"
+               "acompressor=threshold=0.08:ratio=3:attack=4:release=90:makeup=1.6")
+
+
 def run(cmd):
     subprocess.run(cmd, check=True)
 
@@ -143,11 +150,12 @@ def make_output(name, clip_list, ep, ep_dir, timing, vertical, title=None, chapt
     W, H = (1080, 1920) if vertical else (1920, 1080)
     music = find_music(ep_dir)
     inputs = ["-i", str(work / "stems.wav")]
-    af = "[0:a]pan=mono|c0=c0[v];[0:a]pan=mono|c0=c1[s];"
+    vchain = VOICE_CHAIN
+    af = f"[0:a]pan=mono|c0=c0,{vchain}[v];[0:a]pan=mono|c0=c1,aresample=48000[s];"
     if music:
         inputs += ["-stream_loop", "-1", "-i", str(music)]
         mvol = ep.get("music", {}).get("volume", 0.3)
-        af += (f"[1:a]aresample=24000,pan=mono|c0=c0,volume={mvol}[m0];[v]asplit[v1][vk];"
+        af += (f"[1:a]aresample=48000,pan=mono|c0=c0,volume={mvol}[m0];[v]asplit[v1][vk];"
                "[m0][vk]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=400[m];"
                "[v1][s][m]amix=inputs=3:normalize=0:duration=first[a]")
     else:
