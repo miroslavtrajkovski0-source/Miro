@@ -77,3 +77,8 @@ Each entry: what went wrong -> the rule that prevents it. Newest at the bottom o
 - Chatterbox reads faster than Kokoro and the 0.7 s hold cap removed the long pauses, so the long
   video came out 4:07 and qc failed AFTER a 4 h render -> tts.py now fails in `prepare` when the
   narration is under 5:00. After changing voice or pacing, re-check the length before rendering.
+- The 0.7 s hold cap squeezed the swallow beats to ~3 s, so the toss/catch/gulp went by too fast and
+  the camera spent it out of focus -> action beats (act swallow/yawn_bug, lineup drop) get
+  "hold": 2.6 so the animation keeps its time; the cap is only for talking beats.
+- Chatterbox hype voice reads ~265 wpm (Kokoro was ~200); inspect warns above 260. If it feels
+  rushed, set "speed" < 1 in the episode (time-stretch) rather than changing the preset.

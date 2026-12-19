@@ -50,7 +50,8 @@
      "whoosh"
     ]
    ],
-   "min_dur": 4.2
+   "min_dur": 4.2,
+   "hold": 2.6
   },
   {
    "say": "Some are totally harmless, but one of them can burn a hole in you in just two hours.",
@@ -385,7 +386,8 @@
        "gulp"
       ]
      ],
-     "min_dur": 5.0
+     "min_dur": 5.0,
+     "hold": 2.6
     },
     {
      "say": "A single watermelon can hold hundreds of seeds, so swallowing one is easy.",
@@ -622,7 +624,8 @@
        "gulp"
       ]
      ],
-     "min_dur": 5.4
+     "min_dur": 5.4,
+     "hold": 2.6
     },
     {
      "say": "It happens more than you'd think, like when you're biking with your mouth open.",
@@ -847,7 +850,8 @@
        "gulp"
       ]
      ],
-     "min_dur": 5.0
+     "min_dur": 5.0,
+     "hold": 2.6
     },
     {
      "say": "Kids swallow coins more than almost anything else.",
@@ -1066,7 +1070,8 @@
        "gulp"
       ]
      ],
-     "min_dur": 5.0
+     "min_dur": 5.0,
+     "hold": 2.6
     },
     {
      "say": "Fish bones are thin and sharp, and that's exactly what makes them tricky.",
@@ -1271,7 +1276,8 @@
        "gulp"
       ]
      ],
-     "min_dur": 5.2
+     "min_dur": 5.2,
+     "hold": 2.6
     },
     {
      "say": "One magnet can pass like a coin. But two go down one after the other, and end up in different loops of your gut.",
@@ -1515,7 +1521,8 @@
        "gulp"
       ]
      ],
-     "min_dur": 5.0
+     "min_dur": 5.0,
+     "hold": 2.6
     },
     {
      "say": "They're in remotes, watches, and toys, and they're shiny, so kids love them.",
