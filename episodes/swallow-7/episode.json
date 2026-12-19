@@ -62,8 +62,11 @@
    ],
    "scene": {
     "type": "shot",
-    "shot": "swallow.lineup",
-    "fx": "danger"
+    "shot": "swallow.hero",
+    "item": "battery",
+    "count": 1,
+    "cam": "push",
+    "label": "2 hours"
    },
    "sfx": [
     [
@@ -394,8 +397,10 @@
      "emph": [],
      "scene": {
       "type": "shot",
-      "shot": "swallow.lineup",
-      "fx": "none"
+      "shot": "swallow.hero",
+      "item": "seed",
+      "count": 9,
+      "cam": "top"
      },
      "min_dur": 4.4
     },
@@ -578,8 +583,11 @@
      ],
      "scene": {
       "type": "shot",
-      "shot": "swallow.lineup",
-      "fx": "none"
+      "shot": "swallow.hero",
+      "item": "seed",
+      "count": 7,
+      "cam": "orbit",
+      "label": "Snack"
      },
      "min_dur": 4.0
     }
@@ -634,8 +642,10 @@
      ],
      "scene": {
       "type": "shot",
-      "shot": "swallow.lineup",
-      "fx": "none"
+      "shot": "swallow.hero",
+      "item": "bug",
+      "count": 1,
+      "cam": "low"
      },
      "min_dur": 4.4
     },
@@ -723,8 +733,11 @@
      "emph": [],
      "scene": {
       "type": "shot",
-      "shot": "swallow.lineup",
-      "fx": "none"
+      "shot": "swallow.hero",
+      "item": "bug",
+      "count": 5,
+      "cam": "push",
+      "label": "Protein"
      },
      "min_dur": 4.4
     },
@@ -860,8 +873,10 @@
      ],
      "scene": {
       "type": "shot",
-      "shot": "swallow.lineup",
-      "fx": "none"
+      "shot": "swallow.hero",
+      "item": "coin",
+      "count": 5,
+      "cam": "orbit"
      },
      "min_dur": 4.0
     },
@@ -1017,7 +1032,10 @@
        "gulp"
       ]
      ],
-     "min_dur": 4.6
+     "min_dur": 4.6,
+     "voice_fx": {
+      "before": "cough"
+     }
     },
     {
      "say": "So if it hurts to swallow, or you start drooling, see a doctor.",
@@ -1027,8 +1045,9 @@
      "scene": {
       "type": "shot",
       "shot": "swallow.room",
-      "act": "worry",
-      "person": "c"
+      "act": "choke",
+      "person": "c",
+      "label": "See a doctor"
      }
     }
    ]
@@ -1080,8 +1099,11 @@
      ],
      "scene": {
       "type": "shot",
-      "shot": "swallow.lineup",
-      "fx": "none"
+      "shot": "swallow.hero",
+      "item": "bone",
+      "count": 1,
+      "cam": "low",
+      "label": "Thin and sharp"
      },
      "min_dur": 4.2
     },
@@ -1147,7 +1169,8 @@
       "shot": "swallow.inside",
       "place": "gut",
       "item": "bone",
-      "label": "Intestines"
+      "label": "Intestines",
+      "cam": "lead"
      },
      "sfx": [
       [
@@ -1198,7 +1221,10 @@
        "gulp"
       ]
      ],
-     "min_dur": 4.4
+     "min_dur": 4.4,
+     "voice_fx": {
+      "before": "cough"
+     }
     },
     {
      "say": "Sometimes that scratchy feeling stays even after the bone is gone, because it left a tiny scratch.",
@@ -1206,7 +1232,7 @@
      "scene": {
       "type": "shot",
       "shot": "swallow.room",
-      "act": "worry",
+      "act": "choke",
       "person": "d"
      },
      "min_dur": 4.4
@@ -1219,8 +1245,9 @@
      "scene": {
       "type": "shot",
       "shot": "swallow.room",
-      "act": "worry",
-      "person": "d"
+      "act": "phone",
+      "person": "d",
+      "label": "Doctor"
      }
     },
     {
@@ -1363,8 +1390,11 @@
      "emph": [],
      "scene": {
       "type": "shot",
-      "shot": "swallow.lineup",
-      "fx": "danger"
+      "shot": "swallow.hero",
+      "item": "magnet",
+      "count": 6,
+      "cam": "top",
+      "label": "Tiny + strong"
      },
      "min_dur": 4.4
     },
@@ -1378,7 +1408,8 @@
       "shot": "swallow.inside",
       "place": "gut",
       "item": "magnet",
-      "label": "Squeeze"
+      "label": "Squeeze",
+      "cam": "lead"
      },
      "sfx": [
       [
@@ -1463,8 +1494,11 @@
      ],
      "scene": {
       "type": "shot",
-      "shot": "swallow.lineup",
-      "fx": "danger"
+      "shot": "swallow.hero",
+      "item": "magnet",
+      "count": 4,
+      "cam": "push",
+      "label": "Looks like candy"
      },
      "min_dur": 4.2
     }
@@ -1531,8 +1565,10 @@
      ],
      "scene": {
       "type": "shot",
-      "shot": "swallow.lineup",
-      "fx": "none"
+      "shot": "swallow.hero",
+      "item": "battery",
+      "count": 3,
+      "cam": "orbit"
      },
      "min_dur": 4.2
     },
@@ -1541,8 +1577,12 @@
      "emph": [],
      "scene": {
       "type": "shot",
-      "shot": "swallow.lineup",
-      "fx": "none"
+      "shot": "swallow.hero",
+      "item": "battery",
+      "count": 1,
+      "cam": "low",
+      "with": "coin",
+      "label": "Coin size"
      },
      "min_dur": 4.4
     },
@@ -1659,8 +1699,9 @@
      "scene": {
       "type": "shot",
       "shot": "swallow.room",
-      "act": "worry",
-      "person": "e"
+      "act": "phone",
+      "person": "e",
+      "label": "ER right away"
      }
     },
     {

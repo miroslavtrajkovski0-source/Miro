@@ -18,13 +18,10 @@ from ..scenes import hex_rgba
 from . import gum as G
 from .common import camera_path, dim_lights
 
-PEOPLE = {  # different people per story, so seven stories don't feel like one guy on repeat
-    "a": dict(skin="#c98b62", shirt="#3a7bd5", pants="#2b2d42", hair="#2b1a10"),
-    "b": dict(skin="#f1c7a5", shirt="#e76f51", pants="#264653", hair="#8a5a2b"),
-    "c": dict(skin="#8d5524", shirt="#2a9d8f", pants="#3d405b", hair="#120c08"),
-    "d": dict(skin="#e0ac69", shirt="#ffb703", pants="#1d3557", hair="#3b2416"),
-    "e": dict(skin="#d9a27c", shirt="#8338ec", pants="#22223b", hair="#1b1b1b"),
-}
+# ONE main character in every story (user: the man's colour kept changing; he must stay a white man).
+# Same face, skin, hair and clothes in every shot, so viewers follow one person through the video.
+MAN_LOOK = dict(G.MAN_LOOK)
+PEOPLE = {k: MAN_LOOK for k in "abcde"}
 DANGER = {"gum": "#3ddc84", "seed": "#3ddc84", "bug": "#3ddc84", "coin": "#ffd23f", "bone": "#ffd23f",
           "magnet": "#ff3b3b", "battery": "#ff3b3b"}
 
@@ -157,6 +154,53 @@ def _pose_pain(rig):
         aim(rig, f"lowerarm01.{s}", belly - _W(rig, f"lowerarm01.{s}"))
     turn(rig, "spine03", "X", 12)
     turn(rig, "head", "X", 14)
+
+
+def _hands_to_throat(rig):
+    for s, sx in (("L", 1), ("R", -1)):
+        aim(rig, f"upperarm01.{s}", (sx * 0.3, -0.7, -0.4))
+        bpy.context.view_layer.update()
+        nk, wr = _W(rig, "neck02"), _W(rig, f"lowerarm01.{s}")
+        aim(rig, f"lowerarm01.{s}", (nk - wr) + Vector((sx * 0.03, -0.07, -0.02)))
+
+
+def _choke(rig, body, nb, F):
+    """Something is stuck: hands fly to the throat, he doubles over coughing in jerks, mouth gaping,
+    and his face goes red (skin 'flush'), then he gets a breath at the end. Must read as 'in trouble'."""
+    f_up = max(3, int(F * .08))
+    _hands_to_throat(rig)
+    turn(rig, "head", "X", 4)
+    key_pose(rig, f_up, nb)
+    jaw = [(1, 0), (f_up, 8)]
+    f, k = int(F * .16), 0
+    while f + 8 < int(F * .9):
+        relaxed(rig)
+        _hands_to_throat(rig)
+        turn(rig, "spine03", "X", 11 + 3 * (k % 2))  # cough: jerk forward
+        turn(rig, "neck01", "X", 8)
+        turn(rig, "head", "X", 10)
+        key_pose(rig, f, nb)
+        jaw += [(f, 22)]
+        relaxed(rig)
+        _hands_to_throat(rig)
+        turn(rig, "spine03", "X", 4)
+        turn(rig, "head", "X", -6)  # gasping back up
+        key_pose(rig, f + 5, nb)
+        jaw += [(f + 5, 12)]
+        f += 9 + (k % 3)
+        k += 1
+    relaxed(rig)
+    _hands_to_throat(rig)
+    turn(rig, "head", "X", -8)
+    key_pose(rig, F, nb)
+    jaw += [(F, 10)]
+    G._jaw(rig, jaw)
+    body["flush"] = 0.0
+    body.keyframe_insert('["flush"]', frame=1)
+    body.keyframe_insert('["flush"]', frame=int(F * .12))
+    body["flush"] = 1.0
+    body.keyframe_insert('["flush"]', frame=int(F * .55))
+    body.keyframe_insert('["flush"]', frame=F)
 
 
 def _pose_shrug(rig):
@@ -315,6 +359,8 @@ def room(frames, vertical, spec):
             aim(rig, "upperarm01.R", (-0.25, -0.75, -0.35))
             nk, wr = _W(rig, "neck02"), _W(rig, "lowerarm01.R")
             aim(rig, "lowerarm01.R", (nk - wr) + Vector((0, -0.05, 0)))
+        elif act == "choke":
+            _choke(rig, body, nb, F)
         elif act == "phone":
             key_pose(rig, int(F * .1), nb)
             bpy.ops.mesh.primitive_cube_add(size=1)
@@ -323,11 +369,12 @@ def room(frames, vertical, spec):
             ph.scale = (0.012, 0.07, 0.14)
             ph.data.materials.append(_mat("phone_m", "#111318", rough=0.2, coat=1.0))
             _pose_phone(rig, ph)
-        key_pose(rig, int(F * .3), nb)
-        turn(rig, "head", "Y", 4)
-        key_pose(rig, F, nb)
-        G._jaw(rig, [(1, 0), (F, 0)])
-        mood = {"relief": "relief", "pain": "pain", "worry": "worry", "phone": "worry"}.get(act, "neutral")
+        if act != "choke":
+            key_pose(rig, int(F * .3), nb)
+            turn(rig, "head", "Y", 4)
+            key_pose(rig, F, nb)
+            G._jaw(rig, [(1, 0), (F, 0)])
+        mood = {"relief": "relief", "pain": "pain", "worry": "worry", "phone": "worry", "choke": "pain"}.get(act, "neutral")
         anim.face_track(rig, body, [(1, "neutral"), (int(F * .12), "neutral"), (int(F * .3), mood), (F, mood)])
         wide = act in ("relief",)
         camera_path([(0, head + fwd * 1.1 + side * 0.3 + Vector((0, 0, -0.05))),
@@ -449,7 +496,7 @@ def inside(frames, vertical, spec):
     if place == "stomach":
         return _stomach(frames, vertical, kind, fx)
     if place == "gut":
-        return _gut(frames, vertical, kind, fx)
+        return _gut(frames, vertical, kind, fx, spec)
     return _eso(frames, vertical, kind, fx)
 
 
@@ -554,12 +601,12 @@ def _vine(base, F, grow=True):
         mel.keyframe_insert("scale", frame=int(F * .32))
 
 
-def _gut(F, vertical, kind, fx):
-    G.s4(F, vertical, {})
+def _gut(F, vertical, kind, fx, spec=None):
+    G.s4(F, vertical, dict(spec or {}))
     old = bpy.data.objects["gum"]
     old.name = "item"
     if kind != "gum":
-        r = {"bone": 0.26 if vertical else 0.4, "magnet": 0.36, "seed": 0.26, "bug": 0.24}.get(kind, 0.24)
+        r = {"bone": 0.24 if vertical else 0.32, "magnet": 0.26, "seed": 0.2, "bug": 0.2}.get(kind, 0.17)
         it = make_item(kind, r=r, name="item_" + kind)
         _follow(it, old, rotate=kind not in ("coin", "battery", "bone"))
         it.constraints[0].use_offset = True
@@ -687,10 +734,87 @@ def lineup(frames, vertical, spec):
                 F, vertical, lens=42, fstop=4.0)
 
 
+def hero(frames, vertical, spec):
+    """One thing, up close, on a plate on the coffee table: a slow, different camera move every time and a
+    rim light in its danger colour (green = harmless, amber = careful, red = emergency).
+    spec: item, count (a little pile), with (a second kind next to it for size), cam (push|orbit|low|top)."""
+    import zlib
+    sets.living_room()
+    F = frames
+    kind = spec.get("item", "coin")
+    var = spec.get("var", zlib.crc32(repr(sorted(spec.items())).encode()))
+    rnd = random.Random(var)
+    for o in list(bpy.data.objects):
+        if o.name.split(".")[0] in ("mug", "book", "book2", "gum_pack"):
+            bpy.data.objects.remove(o)
+    c = Vector((-0.3, 0.16, 0.445))
+    bpy.ops.mesh.primitive_cylinder_add(vertices=64, radius=0.11, depth=0.012, location=c + Vector((0, 0, 0.006)))
+    plate = _smooth(bpy.context.object)
+    plate.name = "plate"
+    bev = plate.modifiers.new("bev", "BEVEL")
+    bev.width, bev.segments = 0.004, 3
+    # contrast: light things go on a dark slate plate, dark things on white
+    plate.data.materials.append(_mat("plate_m", "#2c3a52" if kind in ("bone", "gum", "coin") else "#f7f5f0",
+                                     rough=0.3, coat=0.8))
+    top = c.z + 0.013
+    r = 0.022 if kind != "bone" else 0.06
+    n = int(spec.get("count", 1))
+    items = []
+    for i in range(n):
+        it = make_item(kind, r=r, name="item" if i == 0 else f"item_{i}")
+        xy = Vector((0, 0, 0))
+        if i:
+            for _try in range(60):  # scatter without overlapping (no objects inside each other)
+                a, d = rnd.uniform(0, 6.28), rnd.uniform(0.03, 0.08)
+                xy = Vector((math.cos(a) * d, math.sin(a) * d, 0))
+                if all((xy - (o.location - c).to_2d().to_3d()).length > 2.3 * r for o in items):
+                    break
+            it.rotation_euler.z = rnd.uniform(0, 6.28)
+        if kind == "bone":
+            it.rotation_euler = (0, math.radians(90), math.radians(25))  # lie flat on the plate
+        it.location = c + xy
+        bpy.context.view_layer.update()
+        zmin = min(((o.matrix_world @ Vector(b)).z for o in [it] + list(it.children_recursive)
+                    if o.type in ("MESH", "CURVE", "SURFACE") for b in o.bound_box), default=top)
+        it.location.z += top - zmin + 0.0005  # sits ON the plate, never floating or sunk
+        items.append(it)
+    if spec.get("with"):
+        w = make_item(spec["with"], r=0.022, name="item_with")
+        w.location = c + Vector((0.06, 0.02, top - c.z + 0.004))
+    # a small drop-in so the shot starts with motion
+    for k, it in enumerate(items):
+        anim.drop_bounce(it, it.location.z, 1 + int(F * 0.03 * k), height=0.05, squash=0.18, bounces=2)
+    col = hex_rgba(DANGER.get(kind, "#ffd23f"))[:3]
+    for pos, e in (((0.12, 0.2, 0.12), 6.0), ((-0.15, 0.18, 0.08), 3.0)):
+        bpy.ops.object.light_add(type="POINT", location=c + Vector(pos))
+        L = bpy.context.object
+        L.data.color, L.data.energy, L.data.shadow_soft_size = col, e, 0.03
+    bpy.ops.object.light_add(type="AREA", location=c + Vector((-0.2, -0.35, 0.4)))
+    key = bpy.context.object
+    key.data.energy, key.data.size = 25, 0.5
+    key.rotation_euler = (math.radians(45), 0, math.radians(-30))
+    mode = spec.get("cam") or ["push", "orbit", "low", "top"][var % 4]
+    tgt = c + Vector((0, 0, 0.02))
+    dist = 0.42 if vertical else 0.36
+    if mode == "push":
+        keys = [(0, tgt + Vector((0.05, -dist * 1.3, 0.16))), (1, tgt + Vector((0.02, -dist * 0.8, 0.09)))]
+    elif mode == "orbit":
+        keys = []
+        for i in range(5):
+            a = math.radians(-120 + 60 * i / 4)
+            keys.append((i / 4, tgt + Vector((math.cos(a) * dist, math.sin(a) * dist, 0.12))))
+    elif mode == "low":
+        keys = [(0, tgt + Vector((-0.2, -dist, 0.03))), (1, tgt + Vector((0.15, -dist * 0.9, 0.05)))]
+    else:  # top: looks down, then tilts to a hero angle
+        keys = [(0, tgt + Vector((0.0, -0.06, dist * 1.1))), (1, tgt + Vector((0.04, -dist * 0.85, 0.14)))]
+    camera_path(keys, [(0, tgt), (1, tgt)], F, vertical, lens=55, fstop=2.0, focus=items[0])
+
+
 CHECKS = {
     "room": lambda spec: [("visible", "man", 0.0, 1.0, 0.03)] + (
         [("visible", "item", 0.1, 0.38, 0.00005), ("moves", "item", 0.1, 0.4, 0.2)] if spec.get("act", "swallow") == "swallow" else []),
     "xray": [("visible", "item", 0.15, 0.85, 0.0002)],
     "inside": [("visible", "item", 0.0, 1.0, 0.002)],
+    "hero": [("visible", "item", 0.1, 1.0, 0.002)],
     "lineup": [("visible", "line_gum", 0.0, 0.15, 0.002), ("visible", "line_battery", 0.85, 1.0, 0.002)],
 }

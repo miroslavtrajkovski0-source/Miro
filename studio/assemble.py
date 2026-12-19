@@ -75,6 +75,109 @@ def ass_time(t):
     return f"{h}:{m:02d}:{s:05.2f}"
 
 
+# ---------------------------------------------------------------- mood meter ("how is he doing?")
+
+MOOD_BY_ACT = {"swallow": 0.78, "yawn_bug": 0.6, "relief": 0.96, "worry": 0.42, "phone": 0.38, "pain": 0.14,
+               "choke": 0.06}
+MOOD_BY_MODE = {"stuck": 0.18, "two": 0.35}
+MOOD_BY_FX = {"burn": 0.08, "current": 0.1, "scratch": 0.3, "pinch": 0.15, "sprout": 0.7, "wither": 0.88}
+
+
+def mood_values(segs, ep):
+    """Per beat 0..1 (1 = totally fine). scene.mood wins; otherwise from what happens in the shot,
+    carried over between beats and reset to 'fine' at every new chapter."""
+    out, cur, last_ch = [], None, None
+    for b, t0, L in segs:
+        sc = ep["_beats"][b].get("scene", {})
+        if b.startswith("h00"):
+            out.append(None)
+            continue
+        if b[:3] != last_ch:
+            cur, last_ch = 0.92, b[:3]
+        v = sc.get("mood")
+        if v is None:
+            v = MOOD_BY_ACT.get(sc.get("act")) if sc.get("shot", "").endswith(".room") else None
+        if v is None:
+            v = MOOD_BY_FX.get(sc.get("fx")) or MOOD_BY_MODE.get(sc.get("mode"))
+        cur = cur if v is None else float(v)
+        out.append(cur)
+    return out
+
+
+def _mood_rgb(v):
+    """red -> amber -> green, as ASS &HBBGGRR&."""
+    stops = [(0.0, (235, 50, 50)), (0.5, (255, 190, 40)), (1.0, (60, 210, 90))]
+    for (a, ca), (b, cb) in zip(stops, stops[1:]):
+        if v <= b:
+            k = (v - a) / (b - a)
+            r, g, bl = (round(x + (y - x) * k) for x, y in zip(ca, cb))
+            return f"&H{bl:02X}{g:02X}{r:02X}&"
+    return "&H5AD23C&"
+
+
+def _rrect(w, h, r):
+    return (f"m {r} 0 l {w - r} 0 b {w} 0 {w} 0 {w} {r} l {w} {h - r} b {w} {h} {w} {h} {w - r} {h} "
+            f"l {r} {h} b 0 {h} 0 {h} 0 {h - r} l 0 {r} b 0 0 0 0 {r} 0")
+
+
+def mood_hud(segs, ep, vertical):
+    """A meter in the corner: a face (smile/flat/frown) and a bar that fills and changes colour as he
+    goes from fine to in trouble. Animated between beats; 'OK!' pops when he's fine, 'DANGER' when not."""
+    W = 1080 if vertical else 1920
+    x0, y0 = (W - 470, 250) if vertical else (W - 500, 44)
+    bw, bh = 300, 34
+    vals = mood_values(segs, ep)
+    ev, prev = [], None
+    for (b, t0, L), v in zip(segs, vals):
+        if v is None:
+            prev = None
+            continue
+        s, e = ass_time(t0), ass_time(t0 + L)
+        pv = v if prev is None else prev
+        ev.append(f"Dialogue: 4,{s},{e},HUD,,0,0,0,,{{\\pos({x0},{y0})\\an7\\1c&H000000&\\1a&H60&\\bord0\\shad0\\p1}}"
+                  f"{_rrect(450, 92, 26)}{{\\p0}}")
+        ev.append(f"Dialogue: 5,{s},{e},HUDtxt,,0,0,0,,{{\\pos({x0 + 120},{y0 + 8})\\an7}}HOW HE FEELS")
+        ev.append(f"Dialogue: 5,{s},{e},HUD,,0,0,0,,{{\\pos({x0 + 120},{y0 + 44})\\an7\\1c&H303030&\\bord0\\p1}}"
+                  f"{_rrect(bw, bh, 15)}{{\\p0}}")
+        w0, w1 = max(2, int(bw * pv)), max(2, int(bw * v))
+        X, Y = x0 + 120, y0 + 44
+        ev.append(f"Dialogue: 6,{s},{e},HUD,,0,0,0,,{{\\pos({X},{Y})\\an7\\bord0\\1c{_mood_rgb(pv)}"
+                  f"\\clip({X},{Y},{X + w0},{Y + bh})\\t(0,600,\\clip({X},{Y},{X + w1},{Y + bh})\\1c{_mood_rgb(v)})\\p1}}"
+                  f"{_rrect(bw, bh, 15)}{{\\p0}}")
+        # the face: yellow disc, two eyes, mouth curve (smile up when fine, frown when not)
+        cx, cy, R = x0 + 58, y0 + 46, 36
+        face = f"m {-R} 0 b {-R} {-R * 1.33} {R} {-R * 1.33} {R} 0 b {R} {R * 1.33} {-R} {R * 1.33} {-R} 0"
+        tint = "&H40C8FF&" if v > 0.3 else "&H4A6CFF&"
+        ev.append(f"Dialogue: 7,{s},{e},HUD,,0,0,0,,{{\\pos({cx},{cy})\\an7\\bord3\\3c&H202020&\\1c{tint}\\p1}}{face}{{\\p0}}")
+        for ex in (-12, 12):
+            ev.append(f"Dialogue: 8,{s},{e},HUD,,0,0,0,,{{\\pos({cx + ex},{cy - 9})\\an7\\bord0\\1c&H202020&\\p1}}"
+                      f"m -4 0 b -4 -6 4 -6 4 0 b 4 6 -4 6 -4 0{{\\p0}}")
+        curve = int((v - 0.5) * 36)  # >0 smile, <0 frown
+        ev.append(f"Dialogue: 8,{s},{e},HUD,,0,0,0,,{{\\pos({cx},{cy + 12 - curve // 3})\\an7\\bord3\\3c&H202020&\\1a&HFF&\\p1}}"
+                  f"m -15 0 b -7 {curve} 7 {curve} 15 0{{\\p0}}")
+        pop = r"scx40scy40	(0,140,scx115scy115)	(140,240,scx100scy100)"
+        if v >= 0.85 and (prev is None or prev < 0.85 or b.endswith("b01")):
+            ev.append(f"Dialogue: 9,{s},{ass_time(t0 + min(L, 1.6))},HUDtag,,0,0,0,,"
+                      f"{{\\pos({x0 + 450},{y0 + 128})\\an9{pop}\\3c&H2E9E3C&\\fad(0,250)}}OK!")
+        elif v <= 0.2 and (prev is None or prev > 0.2):
+            ev.append(f"Dialogue: 9,{s},{ass_time(t0 + min(L, 2.2))},HUDtag,,0,0,0,,"
+                      f"{{\\pos({x0 + 450},{y0 + 128})\\an9{pop}\\3c&H2B2BE0&\\t(300,600,\\fscx108\\fscy108)\\t(600,900,\\fscx100\\fscy100)\\fad(0,250)}}DANGER!")
+        prev = v
+    return ev
+
+
+# label boxes say how risky the chapter is: green = harmless, amber = careful, red = emergency
+STAKES_COLOUR = {"low": r"{\3c&H3C9E2E&\1c&HFFFFFF&}", "medium": r"{\3c&H1FA8F5&\1c&H202020&}",
+                 "high": r"{\3c&H2B2BE0&\1c&HFFFFFF&}"}
+
+
+def label_colour(bid, ep):
+    if not bid.startswith("c"):
+        return STAKES_COLOUR["high"]
+    ch = ep["chapters"][int(bid[1:3]) - 1]
+    return STAKES_COLOUR.get(ch.get("topic", {}).get("stakes", ""), "")
+
+
 def build_ass(segs, timing, ep, vertical, out_ass, title=None, chapters=None):
     W, H = (1080, 1920) if vertical else (1920, 1080)
     size = 96 if vertical else 84
@@ -91,6 +194,9 @@ Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour,
 Style: Cap,{FONT},{size},&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,1,0,0,0,100,100,0,0,1,7,3,2,60,60,{marginv},1
 Style: Callout,{FONT},{int(size * 0.8)},&H00202020,&H00FFFFFF,{acc},&H00000000,1,0,0,0,100,100,0,0,3,18,0,8,60,60,{200 if vertical else 70},1
 Style: Chapter,{FONT},{int(size * 0.6)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,1,0,0,0,100,100,2,0,3,14,0,7,70,70,60,1
+Style: HUD,{FONT},20,&H00FFFFFF,&H00FFFFFF,&H00202020,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
+Style: HUDtxt,{FONT},26,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,1,0,0,0,100,100,1,0,1,0,0,7,0,0,0,1
+Style: HUDtag,{FONT},{int(size * 0.75)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,8,0,9,0,0,0,1
 Style: Hook,{FONT},{int(size * 1.0)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,8,4,8,60,60,330,1
 
 [Events]
@@ -111,7 +217,10 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             ev.append(f"Dialogue: 1,{ass_time(s)},{ass_time(e)},Cap,,0,0,0,,{popin}{txt.upper()}")
         lab = beat.get("scene", {}).get("label")
         if lab:
-            ev.append(f"Dialogue: 2,{ass_time(t0 + 0.2)},{ass_time(t0 + L - 0.05)},Callout,,0,0,0,,{popin}{lab}")
+            ev.append(f"Dialogue: 2,{ass_time(t0 + 0.2)},{ass_time(t0 + L - 0.05)},Callout,,0,0,0,,{popin}"
+                      f"{label_colour(b, ep)}{lab}")
+    if ep.get("mood_meter", True):
+        ev += mood_hud(segs, ep, vertical)
     for name, t0, t1 in chapters or []:
         ev.append(f"Dialogue: 0,{ass_time(t0 + 0.1)},{ass_time(min(t1, t0 + 3.5))},Chapter,,0,0,0,,{{\\fad(150,250)}}{name}")
     if title:
@@ -170,7 +279,7 @@ def make_output(name, clip_list, ep, ep_dir, timing, vertical, title=None, chapt
     ln = (f"loudnorm=I=-14:TP=-1.5:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}"
           f":measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true,aresample=48000")
     subs = str(work / "subs.ass").replace(":", r"\:")
-    grade = "eq=saturation=1.12:contrast=1.04,vignette=angle=PI/5"
+    grade = "eq=saturation=1.2:contrast=1.05:brightness=0.02,vignette=angle=PI/6"
     vf = f"[0:v]scale={W}:{H}:flags=lanczos,setsar=1,{grade},subtitles='{subs}'[vo];[1:a]{ln}[a]"
     out = ep_dir / "output" / f"{name}.mp4"
     out.parent.mkdir(exist_ok=True)

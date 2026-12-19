@@ -11,10 +11,13 @@ from ..scenes import hex_rgba
 from .common import camera_path, dim_lights
 
 MAN = dict(location=(0.35, -0.3, 0))
+# the house character: a young white man (light skin, brown hair), same in every episode shot
+MAN_LOOK = dict(skin="#f0c6a6", shirt="#2f7de1", pants="#2b2d42", hair="#5b3920",
+                ethnicity={"caucasian": 1.0})
 
 
 def _man():
-    rig, body = build_human(name="man", skin="#c98b62", shirt="#3a7bd5", pants="#2b2d42", hair="#2b1a10")
+    rig, body = build_human(name="man", **MAN_LOOK)
     rig.location = MAN["location"]
     rig.rotation_euler.z = math.radians(-12)
     relaxed(rig)
@@ -313,65 +316,182 @@ def _surge(t, n=3):
     return (k + s) / n
 
 
+GUT_LOOKS = [  # wall, crease, fluid, fluid deep, world: all believable gut colours, a bit different each time
+    ("#d9646c", "#651526", "#c98a22", "#5e3508", "#2a0a10"),
+    ("#e27a6e", "#73232a", "#b8902a", "#4e3a0c", "#2c0c0c"),
+    ("#c9556e", "#561330", "#cf8420", "#6a3208", "#26081a"),
+    ("#e08a7c", "#7a2f2c", "#a8892c", "#433510", "#2e100c"),
+]
+
+
+def gut_path_fn(rnd):
+    """A different bend of intestine every time (same look, new place)."""
+    a1, f1, a2, f2, ph = rnd.uniform(0.6, 1.3), rnd.uniform(0.25, 0.42), rnd.uniform(0.2, 0.55), rnd.uniform(0.35, 0.6), rnd.uniform(0, 6)
+
+    def path(u):
+        y = u * 16.0
+        return Vector((a1 * math.sin(y * f1 + ph), y, a2 * math.sin(y * f2 + 1.0 + ph)))
+    return path
+
+
+def _variant(spec):
+    import json
+    import zlib
+    if "var" in spec:
+        return int(spec["var"])
+    return zlib.crc32(json.dumps({k: v for k, v in spec.items() if not k.startswith("_")}, sort_keys=True).encode())
+
+
 def s4(frames, vertical, spec):
-    """Inside the small intestine: a ring of muscle squeezes shut behind the gum and pushes it (and the food) forward."""
+    """Inside the small intestine, a real ride: the item floats IN a stream of digestive fluid; rings of
+    muscle travel down the tube from behind, catch up, squeeze and push the item (and the fluid, food
+    bits and bubbles) forward, then relax. Bend, colours, spot and camera move change per shot."""
+    var = _variant(spec)
+    rnd = random.Random(var)
+    look = GUT_LOOKS[var % len(GUT_LOOKS)]
+    path = gut_path_fn(rnd)
     sc = bpy.context.scene
     w = bpy.data.worlds.new("w")
     sc.world = w
     w.use_nodes = True
-    w.node_tree.nodes["Background"].inputs["Color"].default_value = hex_rgba("#2a0a10")
-    u0, u1 = 0.10, 0.30
-    keys_u = [0.06 + i * 0.008 for i in range(36)]
-    tun, total = organs.intestine_tunnel(_gut_path, squeeze_at=keys_u)
+    w.node_tree.nodes["Background"].inputs["Color"].default_value = hex_rgba(look[4])
+    u0 = rnd.uniform(0.12, 0.42)
+    span = 0.17
+    keys_u = [u0 - 0.12 + i * 0.006 for i in range(int((span + 0.22) / 0.006))]
+    tun, total = organs.intestine_tunnel(path, squeeze_at=keys_u, colors=look[:2], squeeze=0.5, seed=var % 97)
     blocks = tun.data.shape_keys.key_blocks
-    gum = organs.chewed_gum(r=0.23, color="#ff3f9e")
-    food_m = organs.flesh_material("chyme", "#c99a4e", emit=0.05)
-    rnd = random.Random(9)
-    food = []
-    for k in range(7):
-        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3, radius=rnd.uniform(0.07, 0.14))
-        o = bpy.context.object
-        o.scale = (1, rnd.uniform(0.7, 1), rnd.uniform(0.5, 0.8))
-        for pp in o.data.polygons:
-            pp.use_smooth = True
-        o.data.materials.append(food_m)
-        food.append((o, rnd.uniform(-0.045, -0.012), rnd.uniform(-0.4, 0.4), rnd.uniform(0, 6)))
+    du_m = 1.0 / total  # one metre in u
 
-    def at(u, side=0.0, down=0.38):
-        p, t, s, up = organs._frame(_gut_path, u)
+    # the stream: a fluid surface in the bottom third of the tube, scrolling and rippling
+    level = 0.33
+    fl = organs.fluid_ribbon(path, max(0.0, u0 - 0.2), min(1.0, u0 + span + 0.25), level, 0.78,
+                             segs=420, mat=organs.chyme_material("chyme", look[2], look[3]))
+    tex = bpy.data.textures.new("ripples", "CLOUDS")
+    tex.noise_scale = 0.22
+    drv = bpy.data.objects.new("ripple_drv", None)
+    bpy.context.collection.objects.link(drv)
+    d = fl.modifiers.new("ripples", "DISPLACE")
+    d.texture, d.texture_coords, d.texture_coords_object = tex, "OBJECT", drv
+    d.strength, d.mid_level = 0.05, 0.5
+    flow_node = fl.active_material.node_tree.nodes["flow"]
+
+    gum = organs.chewed_gum(r=0.23, color="#ff3f9e")
+
+    def at(u, side=0.0, down=level):
+        p, t, s, up = organs._frame(path, u)
         return p + s * side - up * down
 
+    # food bits and bubbles riding the stream
+    food_m = organs.flesh_material("food_bits", "#b98a3e", emit=0.04)
+    green_m = organs.flesh_material("veg_bits", "#6f9a3a", emit=0.04)
+    bub_m = bpy.data.materials.new("bubble")
+    bub_m.use_nodes = True
+    bb = bub_m.node_tree.nodes["Principled BSDF"]
+    bb.inputs["Base Color"].default_value = hex_rgba("#fff3d0")
+    bb.inputs["Roughness"].default_value = 0.02
+    bb.inputs["Coat Weight"].default_value = 1.0
+    bb.inputs["Alpha"].default_value = 0.55
+    riders = []
+    for k in range(22):
+        bubble = k % 3 == 0
+        rad = rnd.uniform(0.012, 0.03) if bubble else rnd.uniform(0.025, 0.055)
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2 if bubble else 3, radius=rad)
+        o = bpy.context.object
+        if not bubble:
+            o.scale = (1, rnd.uniform(0.6, 1), rnd.uniform(0.4, 0.75))
+        for pp in o.data.polygons:
+            pp.use_smooth = True
+        o.data.materials.append(bub_m if bubble else (green_m if k % 4 == 1 else food_m))
+        riders.append(dict(o=o, du=rnd.uniform(-1.4, 0.45) * du_m, side=rnd.uniform(-0.5, 0.5),
+                           sink=-rad * (0.8 if bubble else 0.2), lag=rnd.uniform(0.85, 1.1),
+                           ph=rnd.uniform(0, 6.28), spin=rnd.uniform(-3, 3)))
+
+    # peristalsis: 2-3 rings per shot travel from behind faster than the stream, push, then fade
+    n_waves = 2 if frames < 110 else 3
+    fps = sc.render.fps or 24
+    drift = 0.18 * du_m / fps          # the stream creeps ~0.18 m/s on its own
+    ring_v = 1.1 * du_m / fps          # a ring travels ~1.1 m/s
+    gap = 0.34 * du_m                  # ring sits this far behind the item while pushing
+    starts = [int(frames * (0.04 + k / n_waves)) for k in range(n_waves)]
+    waves = []                         # [start_frame, u_at_start]
+    ug, ring_u, ring_amp = u0, -1.0, 0.0
     step = 2
-    for f in range(1, frames + 1, step):
-        tt = (f - 1) / max(1, frames - 1)
-        ug = u0 + (u1 - u0) * _surge(tt)
-        gum.location = at(ug)
-        gum.rotation_euler = (ug * 40, 0.3, ug * 15)
+    track = []
+    for f in range(1, frames + 1):
+        for k, st in enumerate(starts):
+            if f == st:
+                waves.append([f, ug - 1.1 * du_m])
+        v = drift
+        ring_u, ring_amp = -1.0, 0.0
+        if waves:
+            st, us = waves[-1]
+            ring_u = us + ring_v * (f - st)
+            life = (f - st) / (frames / n_waves)
+            ring_amp = max(0.0, min(1.0, life / 0.12, (0.85 - life) / 0.2))
+            if ring_amp > 0.25 and ring_u > ug - gap:  # caught up: the ring shoves the item ahead of it
+                v = max(v, ring_v * 0.9)
+                ring_u = min(ring_u, ug - gap + v)
+                waves[-1][1] = ring_u - ring_v * (f - st)
+        ug += v
+        track.append((f, ug, ring_u, ring_amp, v))
+    flow_at, acc = {}, 0.0
+    for f, _ug, _ru, _ra, v in track:
+        acc += v * total
+        flow_at[f] = acc
+    for f, ug, ring_u, ring_amp, v in track:
+        if (f - 1) % step and f != frames:
+            continue
+        bob = 0.02 * math.sin(f * 0.21) + 0.012 * math.sin(f * 0.53 + 1)
+        gum.location = at(ug, 0.04 * math.sin(f * 0.07), level + 0.06 - bob)
+        gum.rotation_euler = (ug * total * 2.2, 0.3 + 0.1 * math.sin(f * 0.1), 0.15 * math.sin(f * 0.05))
         gum.keyframe_insert("location", frame=f)
         gum.keyframe_insert("rotation_euler", frame=f)
-        for o, du, sd, ph in food:
-            o.location = at(ug + du, sd, 0.5)
-            o.rotation_euler = (ph + ug * 30, ph, 0)
+        for r in riders:
+            uu = u0 + (ug - u0) * r["lag"] + r["du"]
+            o = r["o"]
+            o.location = at(uu, r["side"] + 0.05 * math.sin(f * 0.05 + r["ph"]),
+                            level + r["sink"] - 0.015 * math.sin(f * 0.25 + r["ph"]))
+            o.rotation_euler = (r["ph"] + r["spin"] * uu * 10, r["ph"], f * 0.02 * r["spin"])
             o.keyframe_insert("location", frame=f)
             o.keyframe_insert("rotation_euler", frame=f)
-        # the squeeze ring sits just behind the gum, strongest while it pushes
-        x = tt * 3 - int(min(tt * 3, 2.999))
-        amp = math.sin(math.pi * min(1.0, x / 0.75)) if x < 0.75 else 0.0
-        wave = ug - 0.042  # squeeze ring stays behind the item (it pushes, it never swallows it)
-        for uk, kb in zip(keys_u, blocks[1:]):
-            kb.value = amp * math.exp(-((uk - wave) / 0.012) ** 2)
+        flow_node.inputs["Location"].default_value[0] = -flow_at[f]
+        flow_node.inputs["Location"].keyframe_insert("default_value", index=0, frame=f)
+        drv.location = at(ug)
+        drv.keyframe_insert("location", frame=f)
+        # neighbouring shape keys overlap (each pinches +-0.4 m), so normalise: the wall closes
+        # to at most half its radius at the ring, never through itself
+        g = [math.exp(-((uk - ring_u) / (0.15 * du_m)) ** 2) for uk in keys_u]
+        norm = sum(gk * math.exp(-((uk - ring_u) * total / 0.4) ** 2) for gk, uk in zip(g, keys_u)) or 1.0
+        for gk, kb in zip(g, blocks[1:]):
+            kb.value = ring_amp * gk / norm if ring_amp else 0.0
             kb.keyframe_insert("value", frame=f)
-    # light: one soft light near the camera, warm lights down the tunnel
-    for k in range(9):
-        bpy.ops.object.light_add(type="POINT", location=at(0.01 + k * 0.045, 0, -0.2))
+
+    for k in range(10):
+        bpy.ops.object.light_add(type="POINT", location=at(max(0.0, u0 - 0.1) + k * 0.04, 0, -0.2))
         L = bpy.context.object
-        L.data.energy, L.data.color, L.data.shadow_soft_size = 40, (1, 0.75, 0.65), 0.3
+        L.data.energy, L.data.color, L.data.shadow_soft_size = 40, (1, 0.78, 0.66), 0.3
+
+    # camera move, picked per shot
+    mode = spec.get("cam") or ["lead", "chase", "side", "lead_low"][(var // 4) % 4]
     ck, tk = [], []
     for i in range(9):
+        f = 1 + int((frames - 1) * i / 8)
+        ug_real = track[f - 1][1]
         tt = i / 8
-        ug = u0 + (u1 - u0) * _surge(tt)
-        ck.append((tt, at(ug + 0.07, 0.1, -0.2)))
-        tk.append((tt, at(ug - 0.004, 0, 0.36)))
+        # the camera moves slower (lead/chase) or faster (side) than the item, so you SEE it travel
+        ug = u0 + (ug_real - u0) * {"lead": 0.8, "lead_low": 0.75, "chase": 0.7}.get(mode, 0.9)
+        if mode == "lead":      # ahead, looking back at the item coming at us
+            ck.append((tt, at(ug + 1.3 * du_m, 0.12, -0.25)))
+            tk.append((tt, at(ug_real - 0.05 * du_m, 0, level)))
+        elif mode == "lead_low":  # just above the fluid, item and ring coming at us
+            ck.append((tt, at(ug + 1.2 * du_m, -0.15, level - 0.22)))
+            tk.append((tt, at(ug_real - 0.2 * du_m, 0, level - 0.02)))
+        elif mode == "chase":   # behind and above, riding along down the tunnel
+            ck.append((tt, at(ug - 0.55 * du_m, 0.05, -0.2)))
+            tk.append((tt, at(ug_real + 0.5 * du_m, 0, level)))
+        else:                   # side: tracking beside it, walls stream past
+            ck.append((tt, at(ug + 0.5 * du_m, 0.3, -0.15)))
+            tk.append((tt, at(ug_real - 0.05 * du_m, 0, level)))
     cam, _ = camera_path(ck, tk, frames, vertical, lens=20, fstop=3.5, focus=gum)
     bpy.ops.object.light_add(type="POINT")
     L = bpy.context.object

@@ -82,3 +82,26 @@ Each entry: what went wrong -> the rule that prevents it. Newest at the bottom o
   "hold": 2.6 so the animation keeps its time; the cap is only for talking beats.
 - Chatterbox hype voice reads ~265 wpm (Kokoro was ~200); inspect warns above 260. If it feels
   rushed, set "speed" < 1 in the episode (time-stretch) rather than changing the preset.
+
+## 2026-12-19 feedback on swallow-7-16 (user: "same peristalsis, floating objects, boring lineup")
+- Every gut shot used one fixed tunnel, colour and camera, and the item floated in empty air with a
+  squeeze that never travelled -> gum.s4 now: chyme fluid stream (organs.fluid_ribbon), item and food
+  bits/bubbles ride IN it, rings travel from behind and push, bend/colour/spot/camera vary per shot
+  (spec "var"/"cam", else a hash of the spec). Wrappers must pass `spec` down (swallow._gut passed {}).
+- Overlapping shape keys ADD up: a ring spread over ~9 keys each pinching 50% collapsed the wall into
+  a starburst -> normalise the key weights so the total pinch is what you meant.
+- A camera locked to the item hides travel (looks static) -> move the camera at a different speed
+  than the item (lead 0.8x, chase 0.7x) so walls stream past and the item grows/shrinks.
+- The same lineup shot was used as filler ~13 times -> lineup only for hook/outro; fillers use
+  swallow.hero (one item on a plate, 4 camera moves, danger-coloured rim light) or a room act.
+- Five different skin tones for "the man" read as a colour glitch -> ONE character (gum.MAN_LOOK,
+  caucasian, same clothes) in every shot. Don't vary the main character between stories.
+- Choking with a calm face reads as "nothing happens" -> act "choke": hands to throat, cough jerks,
+  jaw gasps, face flush (object prop "flush" in the skin shader).
+- Flat narration: one emotion setting for 84 lines -> studio/director.py picks mood per sentence and
+  adds Turbo non-verbal tags ([laugh] [groan] [cough] [sigh] [gasp]). Tags only work in Turbo; the
+  original model reads them as words.
+- Patch scripts writing ASS override tags must keep backslashes escaped ("\\pos"), or Python turns
+  \b, \t, \f, \1 into control chars. Check with `python -W error -c "import studio.assemble"`.
+- Parallel local test renders wrote the same /tmp file names and showed the wrong frames -> unique
+  output names per test.

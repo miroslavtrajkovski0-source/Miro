@@ -241,7 +241,7 @@ def villi_material(name="villi", color="#cf5a63", deep="#5e1222", emit=0.12):
     return m
 
 
-def intestine_tunnel(path, length_segs=520, ring=72, radius=0.8, squeeze_at=(), seed=4):
+def intestine_tunnel(path, length_segs=520, ring=72, radius=0.8, squeeze_at=(), seed=4, colors=None, squeeze=0.5):
     """Inside of the small intestine as a mesh: wavy circular folds, lumpy walls, closed far end.
 
     path(u) -> Vector for u in 0..1. squeeze_at: list of u values; each gets a shape key that
@@ -301,8 +301,8 @@ def intestine_tunnel(path, length_segs=520, ring=72, radius=0.8, squeeze_at=(), 
                     p, d = base[idx]
                     co = me.vertices[idx].co
                     r0 = (co - p).length
-                    sk.data[idx].co = p + d * (r0 * (1 - 0.5 * w))
-    o.data.materials.append(villi_material())
+                    sk.data[idx].co = p + d * (r0 * (1 - squeeze * w))
+    o.data.materials.append(villi_material(*(colors or ())))
     return o, total
 
 
@@ -317,4 +317,76 @@ def chewed_gum(loc=(0, 0, 0), r=0.2, color="#ff6fae"):
     d.texture, d.strength, d.mid_level = tex, -r * 0.18, 0.0
     sub = o.modifiers.new("smooth", "SUBSURF")
     sub.levels = sub.render_levels = 1
+    return o
+
+
+def chyme_material(name="chyme", color="#d8a23a", deep="#8a5a1c"):
+    """Wet, glossy digestive fluid with streaks that can be scrolled along the flow (node 'flow')."""
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    b = nt.nodes["Principled BSDF"]
+    uv = nt.nodes.new("ShaderNodeTexCoord")
+    mp = nt.nodes.new("ShaderNodeMapping")
+    mp.name = "flow"
+    nt.links.new(uv.outputs["UV"], mp.inputs["Vector"])
+    wave = nt.nodes.new("ShaderNodeTexWave")
+    wave.wave_type, wave.bands_direction = "BANDS", "X"
+    wave.inputs["Scale"].default_value = 1.6
+    wave.inputs["Distortion"].default_value = 9.0
+    wave.inputs["Detail"].default_value = 3.0
+    nt.links.new(mp.outputs["Vector"], wave.inputs["Vector"])
+    nz = nt.nodes.new("ShaderNodeTexNoise")
+    nz.inputs["Scale"].default_value = 2.5
+    nt.links.new(mp.outputs["Vector"], nz.inputs["Vector"])
+    mix = nt.nodes.new("ShaderNodeMath")
+    mix.operation = "MULTIPLY_ADD"
+    mix.inputs[1].default_value = 0.6
+    nt.links.new(wave.outputs["Fac"], mix.inputs[0])
+    nt.links.new(nz.outputs["Fac"], mix.inputs[2])
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[1].position = 0.35, 0.95
+    ramp.color_ramp.elements[0].color = hex_rgba(deep)
+    ramp.color_ramp.elements[1].color = hex_rgba(color)
+    nt.links.new(mix.outputs[0], ramp.inputs["Fac"])
+    nt.links.new(ramp.outputs["Color"], b.inputs["Base Color"])
+    b.inputs["Roughness"].default_value = 0.2
+    b.inputs["Coat Weight"].default_value = 0.6
+    b.inputs["Coat Roughness"].default_value = 0.12
+    b.inputs["Emission Color"].default_value = hex_rgba(color)
+    b.inputs["Emission Strength"].default_value = 0.0
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.3
+    nt.links.new(wave.outputs["Fac"], bump.inputs["Height"])
+    nt.links.new(bump.outputs["Normal"], b.inputs["Normal"])
+    return m
+
+
+def fluid_ribbon(path, u0, u1, down, half_width, segs=300, across=24, mat=None):
+    """A liquid surface lying in the bottom of a tube along path(u), u0..u1. UV.x = arc length (m)."""
+    import bmesh
+    me = bpy.data.meshes.new("chyme")
+    bm = bmesh.new()
+    uvl = bm.loops.layers.uv.new("UVMap")
+    rows, arc, prev = [], [], None
+    for i in range(segs + 1):
+        u = u0 + (u1 - u0) * i / segs
+        p, t, s, up = _frame(path, u)
+        c = p - up * down
+        arc.append(0.0 if prev is None else arc[-1] + (c - prev).length)
+        prev = c
+        rows.append([bm.verts.new(c + s * (half_width * (2 * j / across - 1))) for j in range(across + 1)])
+    for i in range(segs):
+        for j in range(across):
+            f = bm.faces.new((rows[i][j], rows[i][j + 1], rows[i + 1][j + 1], rows[i + 1][j]))
+            for lp, (ii, jj) in zip(f.loops, ((i, j), (i, j + 1), (i + 1, j + 1), (i + 1, j))):
+                lp[uvl].uv = (arc[ii], jj / across)
+    bm.to_mesh(me)
+    bm.free()
+    o = bpy.data.objects.new("chyme", me)
+    bpy.context.collection.objects.link(o)
+    for pg in me.polygons:
+        pg.use_smooth = True
+    if mat:
+        me.materials.append(mat)
     return o

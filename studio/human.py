@@ -72,11 +72,11 @@ def _mat(name, color, rough=0.5, sss=0.0, sheen=0.0):
 
 
 def build_human(name="human", skin="#c98b62", shirt="#2f6fde", pants="#2b2d42", hair="#2b1a10", shoes="#1b1b1b",
-                muscle=0.25, sleeves="short", location=(0, 0, 0), hair_strands=True):
+                muscle=0.25, sleeves="short", location=(0, 0, 0), hair_strands=True, ethnicity=None):
     verts, uvs, faces = _load_obj()
     v = [list(x) for x in verts]
-    for eth in ("caucasian", "african", "asian"):
-        _apply_target(v, f"{eth}-male-young", 1 / 3)
+    for eth, wt in (ethnicity or {"caucasian": 1 / 3, "african": 1 / 3, "asian": 1 / 3}).items():
+        _apply_target(v, f"{eth}-male-young", wt)
     if muscle:
         _apply_target(v, "universal-male-young-maxmuscle-averageweight", muscle)
     bv = [_to_blender(x) for x in v]
@@ -195,6 +195,8 @@ def build_human(name="human", skin="#c98b62", shirt="#2f6fde", pants="#2b2d42", 
     rest = me.attributes.new("rest", "FLOAT_VECTOR", "POINT")
     rest.data.foreach_set("vector", [c for vx in me.vertices for c in vx.co])
     _brow_shader(me.materials[mats["brow"]], skin, hair, head_c.x, eye_z)
+    for key in ("skin", "brow"):
+        _flush_shader(me.materials[mats[key]], eye_z)
     # clothes and hair sit slightly off the skin; push them out a touch along normals
     me_bm = bmesh.new()
     me_bm.from_mesh(me)
@@ -249,6 +251,44 @@ def build_human(name="human", skin="#c98b62", shirt="#2f6fde", pants="#2b2d42", 
         _add_hair_strands(body, mats["hair"], hair)
     rig.location = location
     return rig, body
+
+
+def _flush_shader(m, eye_z, red="#d6453f"):
+    """Face goes red when the object's custom prop 'flush' (0..1) rises: choking, straining, pain.
+    Strongest on the face, fading out down the neck (uses the rest-pose 'rest' attribute)."""
+    from .scenes import hex_rgba
+    nt = m.node_tree
+    N, L = nt.nodes.new, nt.links.new
+    bsdf = nt.nodes["Principled BSDF"]
+    sock = bsdf.inputs["Base Color"]
+    src = sock.links[0].from_socket if sock.links else None
+    mix = N("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    if src is not None:
+        L(src, mix.inputs["A"])
+    else:
+        mix.inputs["A"].default_value = sock.default_value[:]
+    mix.inputs["B"].default_value = hex_rgba(red)
+    rest = N("ShaderNodeAttribute")
+    rest.attribute_name = "rest"
+    sep = N("ShaderNodeSeparateXYZ")
+    L(rest.outputs["Vector"], sep.inputs[0])
+    mask = N("ShaderNodeMapRange")
+    mask.inputs["From Min"].default_value = eye_z - 0.17
+    mask.inputs["From Max"].default_value = eye_z - 0.07
+    L(sep.outputs["Z"], mask.inputs["Value"])
+    fl = N("ShaderNodeAttribute")
+    fl.attribute_type, fl.attribute_name = "OBJECT", "flush"
+    k = N("ShaderNodeMath")
+    k.operation = "MULTIPLY"
+    L(fl.outputs["Fac"], k.inputs[0])
+    L(mask.outputs["Result"], k.inputs[1])
+    k2 = N("ShaderNodeMath")
+    k2.operation, k2.use_clamp = "MULTIPLY", True
+    k2.inputs[1].default_value = 0.55
+    L(k.outputs[0], k2.inputs[0])
+    L(k2.outputs[0], mix.inputs["Factor"])
+    L(mix.outputs["Result"], sock)
 
 
 def _brow_shader(m, skin, hair, cx, eye_z):
