@@ -74,3 +74,6 @@ Each entry: what went wrong -> the rule that prevents it. Newest at the bottom o
   be "ready" on frame 1 (the camera aims at the item from frame 1).
 - Mouth-corner bones (oris03/06/07) barely move this rig's skin: no smiles. Expressions use lids,
   oris04 (lip tension), jaw and shader brows (studio/anim.py EXPRESSIONS).
+- Chatterbox reads faster than Kokoro and the 0.7 s hold cap removed the long pauses, so the long
+  video came out 4:07 and qc failed AFTER a 4 h render -> tts.py now fails in `prepare` when the
+  narration is under 5:00. After changing voice or pacing, re-check the length before rendering.

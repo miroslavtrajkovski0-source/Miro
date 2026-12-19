@@ -202,6 +202,9 @@ def main(argv=None):
     tim_path.write_text(json.dumps(timing, indent=1))
     total = sum(timing[b]["dur"] for b in ep["_beats"])
     print(f"[tts] total narration {total / 60:.2f} min", flush=True)
+    min_s = ep.get("min_seconds", 300 if len(ep.get("chapters", [])) >= 3 else 0)
+    if total < min_s + 5:  # fail BEFORE hours of rendering, not in qc at the end
+        raise SystemExit(f"[tts] FAIL: narration is {total:.0f}s, the long video needs >= {min_s}s. Add beats.")
 
 
 if __name__ == "__main__":

@@ -166,6 +166,17 @@
      "min_dur": 4.0
     },
     {
+     "say": "Your body can digest the sugar and flavor in gum, but not the gum base.",
+     "emph": [],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.inside",
+      "place": "stomach",
+      "item": "gum"
+     },
+     "min_dur": 4.4
+    },
+    {
      "say": "People say it stays there for seven years. So, let's check.",
      "emph": [
       "seven",
@@ -229,6 +240,17 @@
      "min_dur": 4.6
     },
     {
+     "say": "So swallowing a piece once in a while is completely fine.",
+     "emph": [],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.inside",
+      "place": "stomach",
+      "item": "gum"
+     },
+     "min_dur": 4.4
+    },
+    {
      "say": "Your stomach churns it for a few hours, then pushes it on into your intestines.",
      "emph": [
       "churns"
@@ -274,6 +296,17 @@
       ]
      ],
      "min_dur": 5.0
+    },
+    {
+     "say": "Those waves of muscle have a name: peristalsis. They move everything you eat.",
+     "emph": [],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.inside",
+      "place": "gut",
+      "item": "gum"
+     },
+     "min_dur": 4.4
     },
     {
      "say": "Only if you swallow a lot of gum at once can it clump up and block things. That's really rare.",
@@ -355,6 +388,16 @@
      "min_dur": 5.0
     },
     {
+     "say": "A single watermelon can hold hundreds of seeds, so swallowing one is easy.",
+     "emph": [],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.lineup",
+      "fx": "none"
+     },
+     "min_dur": 4.4
+    },
+    {
      "say": "It slips down just like food, and lands in your stomach.",
      "emph": [
       "stomach."
@@ -420,6 +463,18 @@
      "min_dur": 4.6
     },
     {
+     "say": "And stomach acid would destroy a tiny sprout long before it could grow.",
+     "emph": [],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.inside",
+      "place": "stomach",
+      "item": "seed",
+      "fx": "wither"
+     },
+     "min_dur": 4.4
+    },
+    {
      "say": "Fun fact: watermelon seeds are actually packed with protein and healthy fats.",
      "emph": [
       "protein"
@@ -483,6 +538,17 @@
       ]
      ],
      "min_dur": 4.6
+    },
+    {
+     "say": "Seeds you swallow whole often come out looking almost the same as they went in.",
+     "emph": [],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.inside",
+      "place": "gut",
+      "item": "seed"
+     },
+     "min_dur": 4.4
     },
     {
      "say": "A day or two later, it's out. No watermelon. No problem.",
@@ -571,6 +637,18 @@
      "min_dur": 4.4
     },
     {
+     "say": "Your esophagus pushes it down to your stomach in under ten seconds.",
+     "emph": [],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.xray",
+      "mode": "travel",
+      "item": "bug",
+      "person": "e"
+     },
+     "min_dur": 4.4
+    },
+    {
      "say": "Gross, right? But your body handles it like any other snack.",
      "emph": [
       "snack."
@@ -638,6 +716,16 @@
      "min_dur": 4.6
     },
     {
+     "say": "Crickets, for example, are farmed and ground into protein powder.",
+     "emph": [],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.lineup",
+      "fx": "none"
+     },
+     "min_dur": 4.4
+    },
+    {
      "say": "Only its hard outer shell is tough to digest. That part is made of chitin.",
      "emph": [
       "chitin."
@@ -676,6 +764,17 @@
        "squish"
       ]
      ],
+     "min_dur": 4.4
+    },
+    {
+     "say": "If you're allergic to insects or shellfish, though, watch for itching or swelling.",
+     "emph": [],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.room",
+      "act": "worry",
+      "person": "e"
+     },
      "min_dur": 4.4
     },
     {
@@ -785,6 +884,18 @@
      "min_dur": 4.4
     },
     {
+     "say": "The biggest coins are the most likely to get stuck, because they're so wide.",
+     "emph": [],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.xray",
+      "mode": "travel",
+      "item": "coin",
+      "person": "c"
+     },
+     "min_dur": 4.4
+    },
+    {
      "say": "Doctors can find it easily, because metal lights up bright on an X-ray.",
      "emph": [
       "bright"
@@ -827,6 +938,17 @@
        "squish"
       ]
      ],
+     "min_dur": 4.4
+    },
+    {
+     "say": "On its way out, it travels through about eight meters of intestines.",
+     "emph": [],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.inside",
+      "place": "gut",
+      "item": "coin"
+     },
      "min_dur": 4.4
     },
     {
@@ -980,6 +1102,17 @@
      "min_dur": 4.4
     },
     {
+     "say": "Your stomach acid is about as strong as lemon juice, or even stronger.",
+     "emph": [],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.inside",
+      "place": "stomach",
+      "item": "bone"
+     },
+     "min_dur": 4.4
+    },
+    {
      "say": "In a few hours, the acid can make a small fish bone soft and bendy.",
      "emph": [
       "soft"
@@ -1060,6 +1193,17 @@
        "gulp"
       ]
      ],
+     "min_dur": 4.4
+    },
+    {
+     "say": "Sometimes that scratchy feeling stays even after the bone is gone, because it left a tiny scratch.",
+     "emph": [],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.room",
+      "act": "worry",
+      "person": "d"
+     },
      "min_dur": 4.4
     },
     {
@@ -1156,6 +1300,17 @@
      "min_dur": 5.4
     },
     {
+     "say": "Inside you, your intestines are folded into lots of loops.",
+     "emph": [],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.inside",
+      "place": "gut",
+      "item": "magnet"
+     },
+     "min_dur": 4.4
+    },
+    {
      "say": "Then they find each other, right through your intestine walls.",
      "emph": [
       "through"
@@ -1196,6 +1351,16 @@
       ]
      ],
      "min_dur": 4.2
+    },
+    {
+     "say": "The usual problem is tiny, strong magnets from toys and desk gadgets.",
+     "emph": [],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.lineup",
+      "fx": "danger"
+     },
+     "min_dur": 4.4
     },
     {
      "say": "Your gut keeps squeezing, but the magnets hold on, squeezing the walls tighter and tighter.",
@@ -1245,6 +1410,17 @@
       ]
      ],
      "min_dur": 4.8
+    },
+    {
+     "say": "And at first, it might just feel like a stomachache, so it's easy to miss.",
+     "emph": [],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.room",
+      "act": "pain",
+      "person": "a"
+     },
+     "min_dur": 4.4
     },
     {
      "say": "That's an emergency, and it often means surgery.",
@@ -1299,7 +1475,9 @@
      4,
      5,
      6,
-     7
+     7,
+     8,
+     9
     ]
    },
    "topic": {
@@ -1350,6 +1528,16 @@
       "fx": "none"
      },
      "min_dur": 4.2
+    },
+    {
+     "say": "The most dangerous ones are about the size of a coin, like the ones in car keys.",
+     "emph": [],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.lineup",
+      "fx": "none"
+     },
+     "min_dur": 4.4
     },
     {
      "say": "It's the most dangerous thing on this list, because it can get stuck in your esophagus.",
@@ -1442,6 +1630,18 @@
       ]
      ],
      "min_dur": 4.8
+    },
+    {
+     "say": "On an X-ray, a button battery shows a double ring, which helps doctors tell it apart from a coin.",
+     "emph": [],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.xray",
+      "mode": "hold",
+      "item": "battery",
+      "person": "e"
+     },
+     "min_dur": 4.4
     },
     {
      "say": "So if anyone swallows one, especially a kid, go to the emergency room right away.",
