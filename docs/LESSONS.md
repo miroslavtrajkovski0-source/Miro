@@ -105,3 +105,10 @@ Each entry: what went wrong -> the rule that prevents it. Newest at the bottom o
   \b, \t, \f, \1 into control chars. Check with `python -W error -c "import studio.assemble"`.
 - Parallel local test renders wrote the same /tmp file names and showed the wrong frames -> unique
   output names per test.
+- Local inspect passed with guessed durations, CI failed with the real (longer) voice timing: a long
+  gut shot travelled so far the tunnel bend hid the coin, and a camera BEHIND the item looked through
+  the closing squeeze ring -> gut speed scales down for long shots, chase camera only on request, and
+  test gut shots at 96/150/220 frames before dispatching.
+- User called Chatterbox (both presets) "fake, without emotions" even with the director -> Orpheus
+  (Apache 2.0, llama.cpp on CPU, ~6x realtime, <laugh> <cough> <groan> tags) presets orp_leo/dan/zac/tara.
+  Always let the user hear a voice sample BEFORE a 5 h render.

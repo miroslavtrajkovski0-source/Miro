@@ -63,8 +63,15 @@ class Orpheus:
             a = self.snac.decode([l0.long(), l1.long(), l2.long()])
         return a.squeeze().cpu().numpy().astype(np.float32)
 
+    TAG = {"laugh": "laugh", "chuckle": "chuckle", "sigh": "sigh", "cough": "cough", "groan": "groan",
+           "gasp": "gasp", "sniff": "sniffle", "clear throat": "cough", "shush": None}
+
     def create(self, text, voice=None, speed=1.0, lang=None, clause_pause=None, plan=None):
         c = self.cfg
+        plan = plan or {}
+        b, a_ = self.TAG.get(plan.get("before") or ""), self.TAG.get(plan.get("after") or "")
+        text = (f"<{b}> " if b else "") + text + (f" <{a_}>" if a_ else "")
+        speed = speed * (1.0 if plan.get("speed", 1.0) > 0.97 else 0.96)
         v = c.get("voice", "leo")
         tries = 0
         while True:  # a rare bad sample comes out empty or garbled-short: retry with another seed

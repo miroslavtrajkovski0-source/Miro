@@ -84,5 +84,45 @@
   "voice": "am_fenrir*0.7+am_puck*0.3",
   "pitch": 2.0,
   "speed": 0.93
+ },
+ {
+  "name": "orp_leo",
+  "label": "Orpheus leo (male)",
+  "engine": "orpheus",
+  "voice": "leo",
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "repetition_penalty": 1.1,
+  "seed": 7
+ },
+ {
+  "name": "orp_dan",
+  "label": "Orpheus dan (male)",
+  "engine": "orpheus",
+  "voice": "dan",
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "repetition_penalty": 1.1,
+  "seed": 7
+ },
+ {
+  "name": "orp_zac",
+  "label": "Orpheus zac (male)",
+  "engine": "orpheus",
+  "voice": "zac",
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "repetition_penalty": 1.1,
+  "seed": 7
+ },
+ {
+  "name": "orp_tara",
+  "label": "Orpheus tara (female)",
+  "engine": "orpheus",
+  "voice": "tara",
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "repetition_penalty": 1.1,
+  "seed": 7
  }
 ]

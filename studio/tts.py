@@ -219,7 +219,13 @@ def main(argv=None):
     timing = json.loads(tim_path.read_text()) if tim_path.exists() else {}
     voice, lang, speed = ep.get("voice", DEFAULT_VOICE), ep.get("lang", "en-us"), ep.get("speed", 1.08)
     voice = resolve_voice(voice)
-    if isinstance(voice, dict) and voice.get("engine") == "chatterbox":
+    if isinstance(voice, dict) and voice.get("engine") == "orpheus":
+        from .orpheus import Orpheus
+        k, style = Orpheus(voice), None
+        speed = voice.get("speed", 1.0)
+        ep = {**ep, "pitch": 0}
+        voice = json.dumps(voice, sort_keys=True)
+    elif isinstance(voice, dict) and voice.get("engine") == "chatterbox":
         k, style = Chatterbox(voice, out), None
         speed = voice.get("speed", 1.0)  # Kokoro-era episode speed/pitch don't apply here
         ep = {**ep, "pitch": voice.get("pitch", 0)}
@@ -230,7 +236,7 @@ def main(argv=None):
         style = voice_style(k, voice)
     pauses = ep.get("pauses", {"sentence": 0.22, "clause": 0.08})
     pitch = float(ep.get("pitch", 0))
-    direct = isinstance(k, Chatterbox) and ep.get("director", True)
+    direct = type(k).__name__ in ("Chatterbox", "Orpheus") and ep.get("director", True)
     stakes_of = {f"c{i:02d}": ch.get("topic", {}).get("stakes", "low")
                  for i, ch in enumerate(ep.get("chapters", []), 1)}
     for bid, beat in ep["_beats"].items():

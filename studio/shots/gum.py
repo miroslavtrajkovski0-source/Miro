@@ -326,7 +326,7 @@ GUT_LOOKS = [  # wall, crease, fluid, fluid deep, world: all believable gut colo
 
 def gut_path_fn(rnd):
     """A different bend of intestine every time (same look, new place)."""
-    a1, f1, a2, f2, ph = rnd.uniform(0.6, 1.3), rnd.uniform(0.25, 0.42), rnd.uniform(0.2, 0.55), rnd.uniform(0.35, 0.6), rnd.uniform(0, 6)
+    a1, f1, a2, f2, ph = rnd.uniform(0.45, 0.9), rnd.uniform(0.25, 0.4), rnd.uniform(0.15, 0.4), rnd.uniform(0.35, 0.6), rnd.uniform(0, 6)
 
     def path(u):
         y = u * 16.0
@@ -409,8 +409,9 @@ def s4(frames, vertical, spec):
     # peristalsis: 2-3 rings per shot travel from behind faster than the stream, push, then fade
     n_waves = 2 if frames < 110 else 3
     fps = sc.render.fps or 24
-    drift = 0.18 * du_m / fps          # the stream creeps ~0.18 m/s on its own
-    ring_v = 1.1 * du_m / fps          # a ring travels ~1.1 m/s
+    slow = min(1.0, 120 / max(1, frames))  # long shots travel the same distance, just calmer
+    drift = 0.18 * slow * du_m / fps   # the stream creeps ~0.18 m/s on its own
+    ring_v = 1.1 * slow * du_m / fps   # a ring travels ~1.1 m/s
     gap = 0.34 * du_m                  # ring sits this far behind the item while pushing
     starts = [int(frames * (0.04 + k / n_waves)) for k in range(n_waves)]
     waves = []                         # [start_frame, u_at_start]
@@ -472,7 +473,8 @@ def s4(frames, vertical, spec):
         L.data.energy, L.data.color, L.data.shadow_soft_size = 40, (1, 0.78, 0.66), 0.3
 
     # camera move, picked per shot
-    mode = spec.get("cam") or ["lead", "chase", "side", "lead_low"][(var // 4) % 4]
+    # "chase" (from behind) only on request: the ring that pushes the item closes between camera and item
+    mode = spec.get("cam") or ["lead", "side", "lead_low"][(var // 4) % 3]
     ck, tk = [], []
     for i in range(9):
         f = 1 + int((frames - 1) * i / 8)
@@ -486,9 +488,10 @@ def s4(frames, vertical, spec):
         elif mode == "lead_low":  # just above the fluid, item and ring coming at us
             ck.append((tt, at(ug + 1.2 * du_m, -0.15, level - 0.22)))
             tk.append((tt, at(ug_real - 0.2 * du_m, 0, level - 0.02)))
-        elif mode == "chase":   # behind and above, riding along down the tunnel
-            ck.append((tt, at(ug - 0.55 * du_m, 0.05, -0.2)))
-            tk.append((tt, at(ug_real + 0.5 * du_m, 0, level)))
+        elif mode == "chase":   # just behind and above, between the item and the ring that pushes it
+            # (further back the closing ring would block the view)
+            ck.append((tt, at(ug_real - 0.3 * du_m, 0.05, -0.25)))
+            tk.append((tt, at(ug_real + 0.15 * du_m, 0, level)))
         else:                   # side: tracking beside it, walls stream past
             ck.append((tt, at(ug + 0.5 * du_m, 0.3, -0.15)))
             tk.append((tt, at(ug_real - 0.05 * du_m, 0, level)))
