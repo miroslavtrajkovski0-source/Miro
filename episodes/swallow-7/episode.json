@@ -637,18 +637,6 @@
      "min_dur": 4.4
     },
     {
-     "say": "Your esophagus pushes it down to your stomach in under ten seconds.",
-     "emph": [],
-     "scene": {
-      "type": "shot",
-      "shot": "swallow.xray",
-      "mode": "travel",
-      "item": "bug",
-      "person": "e"
-     },
-     "min_dur": 4.4
-    },
-    {
      "say": "Gross, right? But your body handles it like any other snack.",
      "emph": [
       "snack."
@@ -656,8 +644,8 @@
      "scene": {
       "type": "shot",
       "shot": "swallow.xray",
-      "item": "bug",
       "mode": "travel",
+      "item": "bug",
       "person": "e"
      },
      "sfx": [
@@ -667,6 +655,18 @@
       ]
      ],
      "min_dur": 4.2
+    },
+    {
+     "say": "Your esophagus pushes it down to your stomach in under ten seconds.",
+     "emph": [],
+     "scene": {
+      "type": "shot",
+      "shot": "swallow.xray",
+      "item": "bug",
+      "mode": "travel",
+      "person": "e"
+     },
+     "min_dur": 4.4
     },
     {
      "say": "Your stomach acid is strong enough to break it down completely.",
