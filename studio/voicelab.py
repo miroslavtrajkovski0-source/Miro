@@ -71,6 +71,44 @@ def mp3(wav, out):
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(wav), "-b:a", "160k", str(out)], check=True)
 
 
+ORPHEUS_LINES = [
+    "I'm begging you... never swallow these seven things.",
+    "<gasp> Some are totally harmless. But one of them? It can burn a hole in you in just two hours!",
+    "A bug flies right into your mouth. <cough> <cough> Gross, right? <laugh> But your body handles it like any other snack.",
+    "Two tiny magnets find each other through your gut... <groan> and that's an emergency.",
+    "<sigh> A couple of days later, it comes out the other end. Totally harmless.",
+]
+
+
+def orpheus_demo(voices, out):
+    """Orpheus voices reading the same dramatic lines (with laughs, coughs, groans) for the user to pick."""
+    import time
+    from .orpheus import Orpheus
+    out.mkdir(parents=True, exist_ok=True)
+    notes = ["# Orpheus voices", "", "Lines:", ""] + [f"- {t}" for t in ORPHEUS_LINES] + [""]
+    row, tick = [], (0.25 * np.sin(2 * np.pi * 1200 * np.arange(1440) / 24000)).astype(np.float32)
+    k = None
+    for i, v in enumerate(voices.split(","), 1):
+        t = time.time()
+        k = k or Orpheus({})
+        k.cfg = {"voice": v}
+        a, sr, _ = tts.speak(k, " ".join(ORPHEUS_LINES), None, 1.0, "en-us", {"sentence": 0.3, "clause": 0.08})
+        a = loud(a)
+        wav = out / f"{i:02d}_orpheus_{v}.wav"
+        sf.write(wav, a, sr)
+        mp3(wav, wav.with_suffix(".mp3"))
+        wav.unlink()
+        gap = np.zeros(int(0.8 * sr), np.float32)
+        row += [tick, gap, a, gap]
+        took = time.time() - t
+        notes.append(f"{i}. **{v}** ({len(a) / sr:.1f}s audio, took {took / 60:.1f} min on CPU)")
+        print(notes[-1], flush=True)
+    sf.write(out / "all.wav", np.concatenate(row), 24000)
+    mp3(out / "all.wav", out / "00_all_voices.mp3")
+    (out / "all.wav").unlink()
+    (out / "voicelab.md").write_text("\n".join(notes) + "\n")
+
+
 def director_demo(episode, beats, out):
     """Same lines, before and after: A = flat house voice, B = directed performance + clarity EQ."""
     from .assemble import VOICE_CHAIN
@@ -112,9 +150,12 @@ def main(argv=None):
     ap.add_argument("--only", default="")
     ap.add_argument("--out", default="build/voicelab")
     ap.add_argument("--models", default=os.environ.get("KOKORO_DIR", "models"))
+    ap.add_argument("--orpheus", default="", help="comma-separated Orpheus voices to audition")
     ap.add_argument("--director", default="", help="episode dir: A/B test of the voice director")
     ap.add_argument("--beats", default="h00b01,h00b02,c03b03,c05b07,c06b10,c01b12")
     a = ap.parse_args(argv)
+    if a.orpheus:
+        return orpheus_demo(a.orpheus, Path(a.out))
     if a.director:
         return director_demo(a.director, a.beats, Path(a.out))
     presets = json.loads((VOICES / "presets.json").read_text())

@@ -11,6 +11,10 @@ on:
         description: "Comma-separated preset names (empty = all in voices/presets.json)"
         required: false
         default: ""
+      orpheus:
+        description: "Orpheus voices to audition, e.g. leo,dan,zac,tara (empty = skip)"
+        required: false
+        default: ""
       director:
         description: "Episode dir for a before/after test of the voice director (e.g. episodes/swallow-7)"
         required: false
@@ -32,19 +36,24 @@ jobs:
           sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
           pip install torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
           pip install -r requirements-chatterbox.txt -r requirements-voice.txt
+          if [ -n "${{ inputs.orpheus }}" ]; then
+            pip install snac huggingface_hub
+            pip install llama-cpp-python --prefer-binary --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
+          fi
       - uses: actions/cache@v4
         with: { path: models, key: kokoro-v1.0 }
       - uses: actions/cache@v4
         with: { path: ~/.cache/huggingface, key: chatterbox-0.1.7 }
       - name: Voice every preset
-        env: { TEXT: "${{ inputs.text }}", ONLY: "${{ inputs.only }}", DIRECTOR: "${{ inputs.director }}" }
+        env: { TEXT: "${{ inputs.text }}", ONLY: "${{ inputs.only }}", DIRECTOR: "${{ inputs.director }}", ORPHEUS: "${{ inputs.orpheus }}" }
         run: |
           args=()
           [ -n "$TEXT" ] && args+=(--text "$TEXT")
           [ -n "$ONLY" ] && args+=(--only "$ONLY")
           [ -n "$DIRECTOR" ] && args+=(--director "$DIRECTOR")
+          [ -n "$ORPHEUS" ] && args+=(--orpheus "$ORPHEUS")
           python -m studio.voicelab "${args[@]}"
-          [ -z "$DIRECTOR" ] && cp voices/*.wav build/voicelab/ 2>/dev/null || true
+          [ -z "$DIRECTOR$ORPHEUS" ] && cp voices/*.wav build/voicelab/ 2>/dev/null || true
       - name: Release
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
